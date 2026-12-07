@@ -71,18 +71,26 @@ jobs:
           if [ "$LOOP_GB" -lt 5 ]; then LOOP_GB=5; fi
           sudo fallocate -l "${LOOP_GB}G" /loop-root.img
           LOOP1="$(sudo losetup -f --show /loop-root.img)" || LOOP1=""
-          # второй диск (/mnt): забираем целиком
-          MNT_SRC=$(findmnt -n -o SOURCE /mnt)
-          MNT_DISK=$(echo "$MNT_SRC" | sed 's/[0-9]*$//')
-          sudo umount /mnt
-          if [ -n "$LOOP1" ]; then
-            sudo pvcreate -f "$LOOP1" "$MNT_DISK"
-            sudo vgcreate android "$LOOP1" "$MNT_DISK"
+          DEVLIST="$LOOP1"
+          # второй диск: сначала /mnt, иначе любой диск без маунтпойнта (не корневой)
+          MNT_SRC=$(findmnt -n -o SOURCE /mnt || true)
+          if [ -n "$MNT_SRC" ]; then
+            MNT_DISK=$(lsblk -no pkname "$MNT_SRC" | head -1)
+            [ -n "$MNT_DISK" ] || MNT_DISK=$(echo "$MNT_SRC" | sed 's/[0-9]*$//')
+            sudo umount /mnt || true
+            DEVLIST="$DEVLIST /dev/$MNT_DISK"
           else
-            echo "WARN: loop не поднялся — VG только из $MNT_DISK"
-            sudo pvcreate -f "$MNT_DISK"
-            sudo vgcreate android "$MNT_DISK"
+            ROOT_DISK=$(lsblk -no pkname "$(findmnt -n -o SOURCE /)" | head -1)
+            FREE_DISK=$(lsblk -dn -e 7,11 -o NAME,TYPE,MOUNTPOINT | awk 'NF>=2 && $2=="disk" && $NF=="" {print $1}' | while read -r D; do
+                if [ "$D" != "$ROOT_DISK" ]; then echo "$D"; break; fi
+              done)
+            if [ -n "$FREE_DISK" ]; then
+              DEVLIST="$DEVLIST /dev/$FREE_DISK"
+            fi
           fi
+          echo "VG devices: $DEVLIST"
+          sudo pvcreate -f $DEVLIST
+          sudo vgcreate android $DEVLIST
           sudo lvcreate -n build -l 100%FREE android
           sudo mkfs.ext4 -F /dev/android/build
           mkdir -p /mnt/build
