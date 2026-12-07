@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- KG5m GSI: дополнения к манифесту Infinity-X (Android 16)
+     Использование: repo init -u https://github.com/ProjectInfinity-X/manifest -b 16
+     затем положить этот файл в .repo/local_manifests/
+     Примечание: в README doze-off указана ветка 15 (устарело), актуальная A16-ветка — 16/16-QPR1. -->
+<manifest>
+  <remote name="doze" fetch="https://github.com/Doze-off" />
+  <remote name="td" fetch="https://github.com/TrebleDroid" />
+
+  <project path="device/phh/treble" name="device_phh_treble-doze" remote="doze" revision="android-16.0" />
+  <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="pie" />
+  <project path="treble_app" name="treble_app" remote="doze" revision="master" />
+</manifest>

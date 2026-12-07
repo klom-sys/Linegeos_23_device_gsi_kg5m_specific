@@ -1,0 +1,66 @@
+#!/bin/bash
+# Сборка KG5m GSI. Использование: bash scripts/build.sh <axion|infinity> [a64|arm] [vanilla|litegapps]
+set -e
+
+BASE="${1:-axion}"
+ARCH="${2:-a64}"
+VARIANT="${3:-vanilla}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+KG5M_DIR="$(dirname "$SCRIPT_DIR")"
+JOBS="$(nproc)"
+
+case "$BASE" in
+    axion)
+        MANIFEST_URL="https://github.com/AxionAOSP/android.git"
+        MANIFEST_BRANCH="lineage-23.2"
+        LMANIFEST="axion-23.2.xml"
+        ;;
+    infinity)
+        MANIFEST_URL="https://github.com/ProjectInfinity-X/manifest.git"
+        MANIFEST_BRANCH="16"
+        LMANIFEST="infinity-16.xml"
+        ;;
+    *)
+        echo "ERROR: база должна быть axion или infinity"; exit 1 ;;
+esac
+case "$ARCH" in
+    a64|arm) ;;
+    *) echo "ERROR: архитектура должна быть a64 или arm"; exit 1 ;;
+esac
+
+TARGET="kg5m_${BASE}_gsi_${ARCH}"
+echo "==> База: $BASE | Арх: $ARCH | Вариант: $VARIANT | Таргет: $TARGET"
+
+if [ ! -d .repo ]; then
+    repo init --depth=1 -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH"
+fi
+mkdir -p .repo/local_manifests
+cp "$KG5M_DIR/local_manifests/$LMANIFEST" .repo/local_manifests/kg5m.xml
+
+echo "==> repo sync"
+repo sync -c -j"$JOBS" --no-sync-tags --no-clone-bundle --fail-fast
+
+echo "==> Применение KG5m-патчей"
+bash "$KG5M_DIR/patches/apply_kg5m.sh" "$KG5M_DIR"
+
+echo "==> fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
+if [ ! -d fuck-bpf ]; then
+    git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
+fi
+./fuck-bpf/apply.sh --mb
+
+echo "==> Сборка systemimage"
+source build/envsetup.sh
+lunch "$TARGET-userdebug"
+mka systemimage -j"$JOBS"
+
+OUT_IMG="out/target/product/tdgsi_${ARCH}_ab/system.img"
+if [ "$VARIANT" = "litegapps" ]; then
+    echo "==> Внедрение LiteGaps"
+    bash "$KG5M_DIR/scripts/inject_litegapps.sh" "$OUT_IMG"
+fi
+
+echo "==> Упаковка артефактов"
+bash "$KG5M_DIR/scripts/pack_artifacts.sh" "$OUT_IMG" "${TARGET}_${VARIANT}"
+
+echo "Готово. Артефакты: out/target/product/tdgsi_${ARCH}_ab/${TARGET}_${VARIANT}.img{,.gz}"

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Заполняется по логам устройства. Примеры типовых MTK-правок:
+         config_deviceSpecific, config_showNavigationBar, wifi-оверлеи и т.д. -->
+</resources>

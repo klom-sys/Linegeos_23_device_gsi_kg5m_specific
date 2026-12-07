@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- KG5m GSI: дополнения к манифесту AxionOS (LineageOS 23.2 / Android 16 QPR2)
+     Использование: repo init -u https://github.com/AxionAOSP/android -b lineage-23.2
+     затем положить этот файл в .repo/local_manifests/ -->
+<manifest>
+  <remote name="doze" fetch="https://github.com/Doze-off" />
+  <remote name="td" fetch="https://github.com/TrebleDroid" />
+
+  <!-- GSI device tree doze-off (наш overlay применяется поверх) -->
+  <project path="device/phh/treble" name="device_phh_treble-doze" remote="doze" revision="android-16.0" />
+
+  <!-- Оверлеи TrebleDroid (ветка pie — поддержка вендоров от Android 9) -->
+  <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="pie" />
+
+  <!-- treble_app (root-переключатели GSI) -->
+  <project path="treble_app" name="treble_app" remote="doze" revision="master" />
+
+  <!-- VNDK-тесты/v28-29 не нужны: вырезаны кастрацией (см. CHANGELOG п.2) -->
+</manifest>

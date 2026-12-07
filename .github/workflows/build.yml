@@ -1,0 +1,84 @@
+name: Build GSI (KG5m)
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'База (AxionOS 2.8 / Infinity-X 3.12)'
+        required: true
+        default: 'axion'
+        type: choice
+        options:
+          - axion
+          - infinity
+      arch:
+        description: 'Архитектура'
+        required: true
+        default: 'a64'
+        type: choice
+        options:
+          - a64
+          - arm
+      variant:
+        description: 'Вариант образа'
+        required: true
+        default: 'vanilla'
+        type: choice
+        options:
+          - vanilla
+          - litegapps
+
+# ⚠️ ЭКСПЕРИМЕНТАЛЬНО: полная сборка A16 на раннере GitHub впритык по диску (~110GB LVM)
+# и по времени (6ч лимит). Надёжнее собирать локально: bash scripts/build.sh <base> [arch] [variant]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Максимум места (чистка + LVM)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/lib/jvm
+          sudo docker image prune --all --force || true
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lvm2 repo curl wget git ccache automake flex lzop bison \
+            gperf build-essential zip zlib1g-dev g++-multilib gcc-multilib libxml2-utils \
+            imagemagick libncurses5 libsdl1.2-dev libssl-dev libxml-simple-perl simg2img img2simg || true
+          LOOP=$(sudo losetup -f)
+          dd if=/dev/zero of=$HOME/android-lvm.img bs=1G count=110 status=progress
+          sudo losetup $LOOP $HOME/android-lvm.img
+          sudo pvcreate $LOOP
+          sudo vgcreate android $LOOP
+          sudo lvcreate -n build -l 100%FREE android
+          sudo mkfs.ext4 /dev/android/build
+          mkdir -p $HOME/workdir
+          sudo mount /dev/android/build $HOME/workdir
+          sudo chown -R $USER:$USER $HOME/workdir
+          df -h $HOME/workdir
+
+      - name: Сборка
+        run: |
+          mkdir -p $HOME/workdir/source
+          cd $HOME/workdir/source
+          git clone --depth=1 https://github.com/${{ github.repository }}.git kg5m
+          bash kg5m/scripts/build.sh "${{ inputs.base }}" "${{ inputs.arch }}" "${{ inputs.variant }}"
+
+      - name: Упаковка артефактов
+        run: |
+          ARCH="${{ inputs.arch }}"
+          mkdir -p $HOME/artifacts
+          cp -f $HOME/workdir/source/out/target/product/tdgsi_${ARCH}_ab/kg5m_*.img* $HOME/artifacts/ || true
+          ls -lh $HOME/artifacts
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: kg5m-${{ inputs.base }}-${{ inputs.arch }}-${{ inputs.variant }}
+          path: /home/runner/artifacts/*
+          if-no-files-found: error
+          compression-level: 0

@@ -1,0 +1,45 @@
+# KG5m RAM/perf пропсы
+# Принцип: без глобального ro.config.low_ram (эмпирика владельца),
+# но lmkd работает в go-профиле; приоритет — многозадачность + ~200MB доступной памяти при 150+ приложениях.
+
+# --- lmkd: go-профиль на PSI ---
+ro.lmk.use_psi=true
+ro.lmk.swap_free_low_percentage=10
+ro.lmk.swap_util_max=90
+ro.lmk.psi_partial_stall_ms=70
+ro.lmk.psi_complete_stall_ms=700
+ro.lmk.thrashing_limit=40
+ro.lmk.thrashing_limit_decay=2
+ro.lmk.min_score_list=3
+ro.lmk.kill_heaviest_task=true
+ro.lmk.downgrade_pressure=60
+ro.lmk.upgrade_pressure=50
+ro.lmk.stop_upgrade=35
+ro.lmk.kill_timeout_ms=100
+
+# --- лимит кэшируемых процессов: многозадачность жива, старое выгружается ---
+persist.device_config.activity_manager_native_boot.max_cached_processes=10
+ro.sys.fw.bg_apps_limit=32
+
+# --- phantom-процессы не убивать ---
+persist.device_config.activity_manager.max_phantom_processes=2147483647
+
+# --- ART-диета ---
+dalvik.vm.jitpoolsize=1
+dalvik.vm.heapgrowthlimit=192m
+dalvik.vm.heapsize=512m
+dalvik.vm.heaptargetutilization=0.75
+
+# --- perf для PowerVR GE8300 (набор gsi-fix-lags, Doze-off) ---
+debug.performance.tuning=1
+sys.use_fifo_ui=1
+debug.sf.enable_gl_backpressure=1
+debug.sf.disable_client_composition_cache=1
+ro.surface_flinger.enable_frame_rate_override=false
+debug.hwui.renderer=skiagl
+debug.hwui.use_buffer_age=false
+debug.renderengine.backend=threaded
+persist.sys.ui.hw=1
+ro.input.noresample=1
+touch.pressure.scale=0.001
+video.accelerate.hw=1

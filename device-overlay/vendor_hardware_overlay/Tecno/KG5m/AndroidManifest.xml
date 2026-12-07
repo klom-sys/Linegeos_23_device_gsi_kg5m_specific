@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Стартовый оверлей KG5m. По образцу Tecno/Camon11 из TrebleDroid/vendor_hardware_overlay.
+     Наполняется значениями с устройства (dumpsys, логи) — пока консервативный минимум. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="me.phh.treble.overlay.kg5m"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <overlay android:targetPackage="android" android:isStatic="true" android:priority="1"/>
+    <application android:hasCode="false"/>
+</manifest>
