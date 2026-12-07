@@ -55,6 +55,7 @@ jobs:
 
       - name: Максимум места (чистка + LVM из / и /mnt)
         run: |
+          set -euxo pipefail
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
                       /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/lib/jvm /usr/share/swift
           sudo docker image prune --all --force || true
@@ -64,17 +65,24 @@ jobs:
           sudo apt-get install -y -qq lvm2 repo curl wget git ccache automake flex lzop bison \
             gperf build-essential zip zlib1g-dev g++-multilib gcc-multilib libxml2-utils \
             imagemagick libncurses5 libsdl1.2-dev libssl-dev libxml-simple-perl simg2img img2simg || true
-          # корневой диск: loop-файл размером «свободно минус 3GB» (ранер пишет логи в /home)
+          # корневой диск: fallocate (мгновенно) с запасом 10GB — ранер пишет логи в /
           AVAIL_GB=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
-          LOOP_GB=$((AVAIL_GB - 3)); [ "$LOOP_GB" -lt 5 ] && LOOP_GB=5
-          sudo dd if=/dev/zero of=/loop-root.img bs=1G count=$LOOP_GB status=progress
-          LOOP1=$(sudo losetup -f --show /loop-root.img)
+          LOOP_GB=$((AVAIL_GB - 10))
+          if [ "$LOOP_GB" -lt 5 ]; then LOOP_GB=5; fi
+          sudo fallocate -l "${LOOP_GB}G" /loop-root.img
+          LOOP1="$(sudo losetup -f --show /loop-root.img)" || LOOP1=""
           # второй диск (/mnt): забираем целиком
           MNT_SRC=$(findmnt -n -o SOURCE /mnt)
           MNT_DISK=$(echo "$MNT_SRC" | sed 's/[0-9]*$//')
           sudo umount /mnt
-          sudo pvcreate -f "$LOOP1" "$MNT_DISK"
-          sudo vgcreate android "$LOOP1" "$MNT_DISK"
+          if [ -n "$LOOP1" ]; then
+            sudo pvcreate -f "$LOOP1" "$MNT_DISK"
+            sudo vgcreate android "$LOOP1" "$MNT_DISK"
+          else
+            echo "WARN: loop не поднялся — VG только из $MNT_DISK"
+            sudo pvcreate -f "$MNT_DISK"
+            sudo vgcreate android "$MNT_DISK"
+          fi
           sudo lvcreate -n build -l 100%FREE android
           sudo mkfs.ext4 -F /dev/android/build
           mkdir -p /mnt/build
