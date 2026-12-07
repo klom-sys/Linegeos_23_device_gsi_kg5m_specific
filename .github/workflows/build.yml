@@ -51,6 +51,7 @@ jobs:
           echo "base=${BASE:-axion}"     >> $GITHUB_OUTPUT
           echo "arch=${ARCH:-a64}"       >> $GITHUB_OUTPUT
           echo "variant=${VARIANT:-vanilla}" >> $GITHUB_OUTPUT
+          if grep -qw smoke .ci-trigger 2>/dev/null; then echo "smoke=true" >> $GITHUB_OUTPUT; else echo "smoke=false" >> $GITHUB_OUTPUT; fi
           cat $GITHUB_OUTPUT
 
       - name: Максимум места (чистка + LVM из / и /mnt)
@@ -103,9 +104,12 @@ jobs:
           mkdir -p /mnt/build/source
           cd /mnt/build/source
           git clone --depth=1 https://github.com/${{ github.repository }}.git kg5m
-          bash kg5m/scripts/build.sh "${{ steps.params.outputs.base }}" "${{ steps.params.outputs.arch }}" "${{ steps.params.outputs.variant }}"
+          SMOKE=0
+          if grep -qw smoke "$GITHUB_WORKSPACE/.ci-trigger" 2>/dev/null; then SMOKE=1; fi
+          SMOKE=$SMOKE bash kg5m/scripts/build.sh "${{ steps.params.outputs.base }}" "${{ steps.params.outputs.arch }}" "${{ steps.params.outputs.variant }}"
 
       - name: Упаковка артефактов
+        if: steps.params.outputs.smoke == 'false'
         run: |
           ARCH="${{ steps.params.outputs.arch }}"
           mkdir -p $HOME/artifacts
@@ -113,6 +117,7 @@ jobs:
           ls -lh $HOME/artifacts
 
       - name: Upload
+        if: steps.params.outputs.smoke == 'false'
         uses: actions/upload-artifact@v4
         with:
           name: kg5m-${{ steps.params.outputs.base }}-${{ steps.params.outputs.arch }}-${{ steps.params.outputs.variant }}

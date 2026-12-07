@@ -49,9 +49,15 @@ if [ ! -d fuck-bpf ]; then
 fi
 ./fuck-bpf/apply.sh --mb
 
-echo "==> Сборка systemimage"
 source build/envsetup.sh
 lunch "$TARGET-userdebug"
+
+if [ "${SMOKE:-0}" = "1" ]; then
+    echo "SMOKE OK: sync + патчи + fuck-bpf + lunch $TARGET прошли, сборка пропущена"
+    exit 0
+fi
+
+echo "==> Сборка systemimage"
 mka systemimage -j"$JOBS"
 
 OUT_IMG="out/target/product/tdgsi_${ARCH}_ab/system.img"

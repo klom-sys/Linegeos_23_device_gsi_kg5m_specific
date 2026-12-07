@@ -23,4 +23,19 @@
   <remove-project name="device/google/trout" />
   <remove-project name="LineageOS/android_device_google_car" />
   <remove-project name="LineageOS/android_device_google_atv" />
+  <remove-project name="platform/test/vts" />
+  <remove-project name="platform/test/vts-testcase/hal" />
+  <remove-project name="platform/test/vts-testcase/kernel" />
+  <remove-project name="platform/test/vts-testcase/nbu" />
+  <remove-project name="platform/test/vts-testcase/performance" />
+  <remove-project name="platform/test/vts-testcase/security" />
+  <remove-project name="platform/test/vts-testcase/vndk" />
+  <remove-project name="platform/prebuilts/android-emulator" />
+  <remove-project name="device/generic/trusty" />
+  <remove-project name="LineageOS/android_device_generic_goldfish" />
+  <remove-project name="platform/prebuilts/clang/host/darwin-x86" />
+  <remove-project name="platform/prebuilts/go/darwin-x86" />
+  <remove-project name="platform/prebuilts/gcc/linux-x86/host/x86_64-w64-mingw32-4.8" />
+  <remove-project name="platform/prebuilts/devtools" />
+  <remove-project name="platform/prebuilts/asuite" />
 </manifest>
