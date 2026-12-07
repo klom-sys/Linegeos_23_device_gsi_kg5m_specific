@@ -62,8 +62,19 @@ for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u)
             echo "     уже в базе — пропускаем"
             continue
         fi
+        # патчи-«создатели файлов»: если все create-цели уже есть в базе — патч уже применён
+        CREATED=$(git apply --summary "$P" 2>/dev/null | awk '$1=="create" {print $4}')
+        if [ -n "$CREATED" ]; then
+            MISS=0
+            for F in $CREATED; do [ -e "$MB/$F" ] || MISS=1; done
+            if [ "$MISS" = 0 ]; then
+                echo "     уже в базе (create-файлы существуют) — пропускаем"
+                continue
+            fi
+        fi
         if (cd "$MB" && git apply --whitespace=nowarn "$P") 2>/dev/null; then
             echo "     git apply: OK"
+            (cd "$MB" && git add -A >/dev/null 2>&1 && git commit -qm "kg5m: $(basename "$P")" >/dev/null 2>&1 || true)
             continue
         fi
         echo "     конфликт с базой — unshallow + git am -3"
@@ -75,8 +86,8 @@ for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u)
         fi
         echo "     git am не взял — patch -p1 -l -F3 (последний шанс)"
         (cd "$MB" && git am --abort >/dev/null 2>&1 || true; git checkout -- . 2>/dev/null || true)
-        if (cd "$MB" && patch -p1 -l -F3 --no-backup-if-mismatch < "$P"); then
-            (cd "$MB" && git add -A 2>/dev/null || true)
+        if (cd "$MB" && patch -p1 -t -N -l -F3 --no-backup-if-mismatch < "$P"); then
+            (cd "$MB" && git add -A >/dev/null 2>&1 && git commit -qm "kg5m: $(basename "$P")" >/dev/null 2>&1 || true)
             echo "     patch -F3: OK"
         else
             echo "PATCH FAILED: $MB/$(basename "$P")"
