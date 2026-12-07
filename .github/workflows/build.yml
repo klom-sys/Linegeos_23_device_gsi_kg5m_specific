@@ -29,7 +29,6 @@ on:
           - litegapps
   push:
     branches: [main]
-    paths: ['.ci-trigger']
 
 # Ручной запуск через dispatch или пуш файла .ci-trigger:
 #   echo "axion a64 vanilla" > .ci-trigger && git commit/push
