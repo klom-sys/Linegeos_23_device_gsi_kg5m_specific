@@ -93,7 +93,7 @@ jobs:
           sudo vgcreate android $DEVLIST
           sudo lvcreate -n build -l 100%FREE android
           sudo mkfs.ext4 -F /dev/android/build
-          mkdir -p /mnt/build
+          sudo mkdir -p /mnt/build
           sudo mount /dev/android/build /mnt/build
           sudo chown -R $USER:$USER /mnt/build
           df -h / /mnt/build
