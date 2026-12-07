@@ -33,7 +33,7 @@
   - perf-пропсы для PowerVR GE8300 (набор из gsi-fix-lags doze-off);
   - ART-диета (JIT-пул 1 поток).
 - `kg5m_ram.sh` + `kg5m.rc` — сервис загрузки:
-  - zram: компрессор **zstd** с авто-fallback на **lz4**, если ядро 4.19.127 без `CONFIG_CRYPTO_ZSTD`;
+  - zram: компрессор **lz4** (выбор владельца: проверенный и быстрый на 4×A53), fallback **lzo-rle/lzo**;
   - vm-тюнинг: swappiness=100 (zram-first), vfs_cache_pressure=50.
 
 ## 5. Игровой режим (файлы добавлены)

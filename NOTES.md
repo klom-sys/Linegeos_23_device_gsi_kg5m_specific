@@ -48,5 +48,5 @@ armv7l Toybox
 1. Таргеты: a64 (основной по опыту владельца) + arm32 (страховка, т.к. uname armv7l).
 2. ext4, не erofs (super ext4; erofs на 4.19 — риск).
 3. VNDK: только 30 (вендор A11) и 31 (собственный) — v28/v29/v27 вырезаны.
-4. RAM: zram zstd→lz4 fallback (CONFIG_CRYPTO_ZSTD проверить на устройстве: `cat /sys/block/zram0/comp_algorithm`), lmkd go-профиль на PSI, лимит кэшируемых процессов ~10, БЕЗ глобального `ro.config.low_ram` (эмпирика владельца: без Go-режима глобально быстрее).
+4. RAM: zram **lz4**→lzo-rle/lzo fallback (выбор владельца: zstd — непредсказуем, отброшен; проверить доступные: `cat /sys/block/zram0/comp_algorithm`), lmkd go-профиль на PSI, лимит кэшируемых процессов ~10, БЕЗ глобального `ro.config.low_ram` (эмпирика владельца: без Go-режима глобально быстрее).
 5. Игровой режим: init-пропертя `sys.kg5m.game`, cpuset 3+1 на 4×A53, drop_caches, анимации off, GPU max, приоритет сети игры.

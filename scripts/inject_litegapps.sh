@@ -1,6 +1,9 @@
 #!/bin/bash
-# Внедрение LiteGaps (arm32, Magisk-модуль с SourceForge) в готовый system.img
+# Внедрение LiteGaps в готовый system.img (Magisk-модуль с SourceForge).
+# Пакет: **a64** (arm32_binder64) под Android 16 (API 36) — ровно наш a64-таргет.
+# Для arm-таргета нужен отдельный arm32-пакет LiteGaps.
 # Использование: bash inject_litegapps.sh <system.img>
+# LITEGAPS_URL=<ссылка на конкретный a64-zip или локальный файл> — иначе latest с SourceForge.
 # Требуется root (loop-mount) и simg2img/img2simg (e2fsprogs/libsparse).
 set -e
 
@@ -20,12 +23,12 @@ command -v simg2img >/dev/null || { echo "Нет simg2img"; exit 1; }
 SUDO=""
 [ "$(id -u)" = 0 ] || SUDO="sudo"
 
-echo "==> Скачивание LiteGaps (arm32) с SourceForge"
+echo "==> Скачивание LiteGaps (a64, arm32_binder64) с SourceForge"
 curl -L -o "$LITEGAPS_ZIP" "$LITEGAPS_URL"
 unzip -q "$LITEGAPS_ZIP" -d "$WORK/litegaps"
 
-# В модуле LiteGaps системные файлы лежат в system/ внутри архива
-[ -d "$WORK/litegaps/system" ] || { echo "В архиве нет system/ — проверь структуру LiteGaps"; exit 1; }
+# В Magisk-модуле LiteGaps системные файлы лежат в system/ внутри архива
+[ -d "$WORK/litegaps/system" ] || { echo "В архиве нет system/ — проверь, что это a64-пакет модуля"; exit 1; }
 
 echo "==> Конвертация sparse -> raw"
 simg2img "$IMG" "$WORK/system.raw.img"
@@ -48,5 +51,5 @@ else
     cp -f "$WORK/system.raw.img" "$IMG"
 fi
 
-echo "OK: LiteGaps внедрён в $IMG"
-echo "NOTE: если сборка SourceForge недоступна — скачай модуль вручную и укажи LITEGAPS_URL=<путь/URL>"
+echo "OK: LiteGaps (a64) внедрён в $IMG"
+echo "NOTE: если сборка SourceForge недоступна — скачай a64-пакет вручную и укажи LITEGAPS_URL=<путь/URL>"
