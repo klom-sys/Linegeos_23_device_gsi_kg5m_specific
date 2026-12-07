@@ -72,6 +72,14 @@ jobs:
           sudo fallocate -l "${LOOP_GB}G" /loop-root.img
           LOOP1="$(sudo losetup -f --show /loop-root.img)" || LOOP1=""
           DEVLIST="$LOOP1"
+          # второй loop из остатков корня — каждый гигабайт против out/-каталога A16
+          AVAIL2_GB=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          LOOP2_GB=$((AVAIL2_GB - 8))
+          if [ "$LOOP2_GB" -ge 5 ]; then
+            sudo fallocate -l "${LOOP2_GB}G" /loop-root2.img
+            LOOP2="$(sudo losetup -f --show /loop-root2.img)" || LOOP2=""
+            [ -n "$LOOP2" ] && DEVLIST="$DEVLIST $LOOP2"
+          fi
           # второй диск: сначала /mnt, иначе любой диск без маунтпойнта (не корневой)
           MNT_SRC=$(findmnt -n -o SOURCE /mnt || true)
           if [ -n "$MNT_SRC" ]; then

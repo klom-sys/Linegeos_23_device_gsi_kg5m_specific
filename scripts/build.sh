@@ -48,6 +48,9 @@ echo "==> fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
 fi
+# git am требует identity, на чистом ранеере её нет
+git config --global user.name "KG5m Builder"
+git config --global user.email "kg5m@build.local"
 ./fuck-bpf/apply.sh --mb
 
 source build/envsetup.sh
