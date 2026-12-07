@@ -15,5 +15,12 @@
   <!-- treble_app (root-переключатели GSI) -->
   <project path="treble_app" name="treble_app-doze" remote="doze" revision="master" />
 
-  <!-- VNDK-тесты/v28-29 не нужны: вырезаны кастрацией (см. CHANGELOG п.2) -->
+  <!-- Trim: ванильному GSI это не нужно, экономим ~10-20GB диска (см. CHANGELOG) -->
+  <remove-project name="android_vendor_gms" />
+  <remove-project name="device/google/cuttlefish" />
+  <remove-project name="device/google/cuttlefish_prebuilts" />
+  <remove-project name="device/google/cuttlefish_vmm" />
+  <remove-project name="device/google/trout" />
+  <remove-project name="LineageOS/android_device_google_car" />
+  <remove-project name="LineageOS/android_device_google_atv" />
 </manifest>

@@ -10,4 +10,10 @@
   <project path="device/phh/treble" name="device_phh_treble-doze" remote="doze" revision="android-16.0" />
   <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="main" />
   <project path="treble_app" name="treble_app-doze" remote="doze" revision="master" />
+
+  <!-- Trim: ванильному GSI это не нужно, экономим дисковое место (см. CHANGELOG) -->
+  <remove-project name="tejas101k/vendor_google_gms" />
+  <remove-project name="device/google/cuttlefish" />
+  <remove-project name="device/google/cuttlefish_prebuilts" />
+  <remove-project name="LineageOS/android_device_google_car" />
 </manifest>
