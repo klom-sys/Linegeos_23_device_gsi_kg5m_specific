@@ -8,6 +8,6 @@
   <remote name="td" fetch="https://github.com/TrebleDroid" />
 
   <project path="device/phh/treble" name="device_phh_treble-doze" remote="doze" revision="android-16.0" />
-  <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="pie" />
+  <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="main" />
   <project path="treble_app" name="treble_app-doze" remote="doze" revision="master" />
 </manifest>

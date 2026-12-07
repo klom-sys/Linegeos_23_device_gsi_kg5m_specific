@@ -10,7 +10,7 @@
   <project path="device/phh/treble" name="device_phh_treble-doze" remote="doze" revision="android-16.0" />
 
   <!-- Оверлеи TrebleDroid (ветка pie — поддержка вендоров от Android 9) -->
-  <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="pie" />
+  <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="main" />
 
   <!-- treble_app (root-переключатели GSI) -->
   <project path="treble_app" name="treble_app-doze" remote="doze" revision="master" />
