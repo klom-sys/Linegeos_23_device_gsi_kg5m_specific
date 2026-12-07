@@ -53,16 +53,35 @@ fi
 git config --global user.name "KG5m Builder"
 git config --global user.email "kg5m@build.local"
 for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u); do
-    echo "  -> ${MB}"
-    if (cd "$MB" && git apply --whitespace=nowarn "$OLDPWD/fuck-bpf/$MB"/*.patch) 2>/dev/null; then
-        echo "     git apply: OK"
-    else
+    for P in "$OLDPWD/fuck-bpf/$MB"/*.patch; do
+        echo "  -> ${MB}/$(basename "$P")"
+        # часть патчей доуз уже влита в саму базу (например epoll_pwait2 в Axion) —
+        # если патч снялся бы нацело, он уже применён: пропускаем
+        if (cd "$MB" && git apply --reverse --check "$P") 2>/dev/null; then
+            echo "     уже в базе — пропускаем"
+            continue
+        fi
+        if (cd "$MB" && git apply --whitespace=nowarn "$P") 2>/dev/null; then
+            echo "     git apply: OK"
+            continue
+        fi
         echo "     конфликт с базой — unshallow + git am -3"
         # у worktrees repo ремоут не origin, а aosp/axion/lineage — берём первый живой
         (cd "$MB" && R=$(git remote | head -1) && git fetch --unshallow "$R") || true
-        (cd "$MB" && git am --abort >/dev/null 2>&1 || true; git am "$OLDPWD/fuck-bpf/$MB"/*.patch) \
-            || { echo "PATCH FAILED в $MB"; exit 1; }
-    fi
+        if (cd "$MB" && git am --abort >/dev/null 2>&1 || true; git am "$P") 2>/dev/null; then
+            echo "     git am -3: OK"
+            continue
+        fi
+        echo "     git am не взял — patch -p1 -l -F3 (последний шанс)"
+        (cd "$MB" && git am --abort >/dev/null 2>&1 || true; git checkout -- . 2>/dev/null || true)
+        if (cd "$MB" && patch -p1 -l -F3 --no-backup-if-mismatch < "$P"); then
+            (cd "$MB" && git add -A 2>/dev/null || true)
+            echo "     patch -F3: OK"
+        else
+            echo "PATCH FAILED: $MB/$(basename "$P")"
+            exit 1
+        fi
+    done
 done
 
 source build/envsetup.sh
