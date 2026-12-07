@@ -38,7 +38,7 @@ mkdir -p .repo/local_manifests
 cp "$KG5M_DIR/local_manifests/$LMANIFEST" .repo/local_manifests/kg5m.xml
 
 echo "==> repo sync"
-repo sync -c -j"$JOBS" --no-sync-tags --no-clone-bundle --fail-fast
+repo sync -c -j"$JOBS" --no-tags --no-clone-bundle --fail-fast
 
 echo "==> Применение KG5m-патчей"
 bash "$KG5M_DIR/patches/apply_kg5m.sh" "$KG5M_DIR"
