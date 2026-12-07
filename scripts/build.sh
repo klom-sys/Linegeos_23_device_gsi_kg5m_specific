@@ -48,10 +48,13 @@ echo "==> fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
 fi
-# git am требует identity, на чистом ранеере её нет
-git config --global user.name "KG5m Builder"
-git config --global user.email "kg5m@build.local"
-./fuck-bpf/apply.sh --mb
+# apply.sh у доуз uses `git am -3`, а наш sync shallow (depth=1) — blob'ов для 3way нет.
+# Кладём патчи напрямую через git apply: коммиты для сборки не нужны.
+for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u); do
+    echo "  -> ${MB}"
+    (cd "$MB" && git apply --whitespace=nowarn "$OLDPWD/fuck-bpf/$MB"/*.patch) \
+        || { echo "PATCH FAILED в $MB"; exit 1; }
+done
 
 source build/envsetup.sh
 lunch "$TARGET-userdebug"
