@@ -13,7 +13,7 @@
   <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="pie" />
 
   <!-- treble_app (root-переключатели GSI) -->
-  <project path="treble_app" name="treble_app" remote="doze" revision="master" />
+  <project path="treble_app" name="treble_app-doze" remote="doze" revision="master" />
 
   <!-- VNDK-тесты/v28-29 не нужны: вырезаны кастрацией (см. CHANGELOG п.2) -->
 </manifest>
