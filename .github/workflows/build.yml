@@ -63,7 +63,7 @@ jobs:
           sudo swapoff -a || true
           sudo rm -f /mnt/swapfile
           sudo apt-get update -qq
-          sudo apt-get install -y -qq lvm2 repo curl wget git ccache automake flex lzop bison \
+          sudo apt-get install -y -qq lvm2 btrfs-progs repo curl wget git ccache automake flex lzop bison \
             gperf build-essential zip zlib1g-dev g++-multilib gcc-multilib libxml2-utils \
             imagemagick libncurses5 libsdl1.2-dev libssl-dev libxml-simple-perl simg2img img2simg || true
           # корневой диск: fallocate (мгновенно) с запасом 10GB — ранер пишет логи в /
@@ -93,9 +93,10 @@ jobs:
           sudo pvcreate -f $DEVLIST
           sudo vgcreate android $DEVLIST
           sudo lvcreate -n build -l 100%FREE android
-          sudo mkfs.ext4 -F /dev/android/build
+          # btrfs + zstd: исходники AOSP жмутся ~2:1 — 100GB LV даёт ~180GB эффективных
+          sudo mkfs.btrfs -L android -f /dev/android/build
           sudo mkdir -p /mnt/build
-          sudo mount /dev/android/build /mnt/build
+          sudo mount -o compress=zstd,noatime /dev/android/build /mnt/build
           sudo chown -R $USER:$USER /mnt/build
           df -h / /mnt/build
 

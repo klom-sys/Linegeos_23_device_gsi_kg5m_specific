@@ -30,6 +30,7 @@ esac
 
 TARGET="kg5m_${BASE}_gsi_${ARCH}"
 echo "==> База: $BASE | Арх: $ARCH | Вариант: $VARIANT | Таргет: $TARGET"
+trap 'echo "==> df на выходе:"; df -h / /mnt/build 2>/dev/null || df -h /' EXIT
 
 if [ ! -d .repo ]; then
     repo init --depth=1 -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH"
