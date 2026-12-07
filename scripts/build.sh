@@ -49,11 +49,19 @@ if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
 fi
 # apply.sh у доуз uses `git am -3`, а наш sync shallow (depth=1) — blob'ов для 3way нет.
-# Кладём патчи напрямую через git apply: коммиты для сборки не нужны.
+# Сначала пробуем git apply (атомарно, без истории); при конфликте — unshallow репо + git am -3.
+git config --global user.name "KG5m Builder"
+git config --global user.email "kg5m@build.local"
 for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u); do
     echo "  -> ${MB}"
-    (cd "$MB" && git apply --whitespace=nowarn "$OLDPWD/fuck-bpf/$MB"/*.patch) \
-        || { echo "PATCH FAILED в $MB"; exit 1; }
+    if (cd "$MB" && git apply --whitespace=nowarn "$OLDPWD/fuck-bpf/$MB"/*.patch) 2>/dev/null; then
+        echo "     git apply: OK"
+    else
+        echo "     конфликт с базой — unshallow + git am -3"
+        (cd "$MB" && git fetch --unshallow origin) || true
+        (cd "$MB" && git am --abort >/dev/null 2>&1 || true; git am "$OLDPWD/fuck-bpf/$MB"/*.patch) \
+            || { echo "PATCH FAILED в $MB"; exit 1; }
+    fi
 done
 
 source build/envsetup.sh
