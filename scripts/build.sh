@@ -62,6 +62,13 @@ for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u)
             echo "     уже в базе — пропускаем"
             continue
         fi
+        # скип-лист: база уже решила проблему иначе (см. patches/fuck-bpf-skip.txt)
+        PL="${P#"$ROOT"/fuck-bpf/}"
+        if [ -f "$KG5M_DIR/patches/fuck-bpf-skip.txt" ] \
+            && grep -v '^#' "$KG5M_DIR/patches/fuck-bpf-skip.txt" | grep -qxF "$PL"; then
+            echo "     в скип-листе (база уже решила иначе) — пропускаем"
+            continue
+        fi
         # патчи-«создатели файлов»: если все create-цели уже есть в базе — патч уже применён
         CREATED=$(git apply --summary "$P" 2>/dev/null | awk '$1=="create" {print $4}')
         if [ -n "$CREATED" ]; then

@@ -1,0 +1,7 @@
+# fuck-bpf патчи, которые НЕ применяем: база уже решает проблему иначе.
+# Формат: путь внутри fuck-bpf, по одному патчу на строку, # — комментарий.
+#
+# AxionAOSP lineage-23.2: libnetd_updatable_init() уже не делает abort() при
+# ошибке sBpfHandler.init() (лог + return 0 — даже мягче, чем требует доузовский
+# revert, цель которого была убрать abort()); hunk не совпадает по содержимому.
+packages/modules/Connectivity/0003-Revert-netdupdatable-add-back-abort-on-init-fail.patch
