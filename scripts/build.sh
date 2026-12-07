@@ -58,7 +58,8 @@ for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u)
         echo "     git apply: OK"
     else
         echo "     конфликт с базой — unshallow + git am -3"
-        (cd "$MB" && git fetch --unshallow origin) || true
+        # у worktrees repo ремоут не origin, а aosp/axion/lineage — берём первый живой
+        (cd "$MB" && R=$(git remote | head -1) && git fetch --unshallow "$R") || true
         (cd "$MB" && git am --abort >/dev/null 2>&1 || true; git am "$OLDPWD/fuck-bpf/$MB"/*.patch) \
             || { echo "PATCH FAILED в $MB"; exit 1; }
     fi
