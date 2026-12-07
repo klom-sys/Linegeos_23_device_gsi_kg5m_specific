@@ -27,7 +27,12 @@ on:
         options:
           - vanilla
           - litegapps
+  push:
+    branches: [main]
+    paths: ['.ci-trigger']
 
+# Ручной запуск через dispatch или пуш файла .ci-trigger:
+#   echo "axion a64 vanilla" > .ci-trigger && git commit/push
 # ⚠️ ЭКСПЕРИМЕНТАЛЬНО: полная сборка A16 на раннере GitHub впритык по диску (~110GB LVM)
 # и по времени (6ч лимит). Надёжнее собирать локально: bash scripts/build.sh <base> [arch] [variant]
 
@@ -37,6 +42,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Параметры сборки
+        id: params
+        run: |
+          BASE="${{ inputs.base }}"; ARCH="${{ inputs.arch }}"; VARIANT="${{ inputs.variant }}"
+          if [ -z "$BASE" ] && [ -f .ci-trigger ]; then read -r BASE ARCH VARIANT < .ci-trigger || true; fi
+          echo "base=${BASE:-axion}"     >> $GITHUB_OUTPUT
+          echo "arch=${ARCH:-a64}"       >> $GITHUB_OUTPUT
+          echo "variant=${VARIANT:-vanilla}" >> $GITHUB_OUTPUT
+          cat $GITHUB_OUTPUT
 
       - name: Максимум места (чистка + LVM)
         run: |
@@ -66,11 +81,11 @@ jobs:
           mkdir -p $HOME/workdir/source
           cd $HOME/workdir/source
           git clone --depth=1 https://github.com/${{ github.repository }}.git kg5m
-          bash kg5m/scripts/build.sh "${{ inputs.base }}" "${{ inputs.arch }}" "${{ inputs.variant }}"
+          bash kg5m/scripts/build.sh "${{ steps.params.outputs.base }}" "${{ steps.params.outputs.arch }}" "${{ steps.params.outputs.variant }}"
 
       - name: Упаковка артефактов
         run: |
-          ARCH="${{ inputs.arch }}"
+          ARCH="${{ steps.params.outputs.arch }}"
           mkdir -p $HOME/artifacts
           cp -f $HOME/workdir/source/out/target/product/tdgsi_${ARCH}_ab/kg5m_*.img* $HOME/artifacts/ || true
           ls -lh $HOME/artifacts
@@ -78,7 +93,7 @@ jobs:
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: kg5m-${{ inputs.base }}-${{ inputs.arch }}-${{ inputs.variant }}
+          name: kg5m-${{ steps.params.outputs.base }}-${{ steps.params.outputs.arch }}-${{ steps.params.outputs.variant }}
           path: /home/runner/artifacts/*
           if-no-files-found: error
           compression-level: 0
