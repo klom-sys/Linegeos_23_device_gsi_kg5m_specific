@@ -52,8 +52,9 @@ fi
 # Сначала пробуем git apply (атомарно, без истории); при конфликте — unshallow репо + git am -3.
 git config --global user.name "KG5m Builder"
 git config --global user.email "kg5m@build.local"
+ROOT="$PWD"
 for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u); do
-    for P in "$OLDPWD/fuck-bpf/$MB"/*.patch; do
+    for P in "$ROOT"/fuck-bpf/"$MB"/*.patch; do
         echo "  -> ${MB}/$(basename "$P")"
         # часть патчей доуз уже влита в саму базу (например epoll_pwait2 в Axion) —
         # если патч снялся бы нацело, он уже применён: пропускаем
