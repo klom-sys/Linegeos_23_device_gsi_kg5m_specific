@@ -31,4 +31,9 @@
   <remove-project optional="true" name="platform/prebuilts/gcc/linux-x86/host/x86_64-w64-mingw32-4.8" />
   <remove-project optional="true" name="platform/prebuilts/devtools" />
   <remove-project optional="true" name="platform/prebuilts/asuite" />
+  <!-- VNDK v30 снапшот (KG5m vendor = Android 11 → ro.vndk.version=30).
+       В A16 official GSI поддерживает только v31+ (v30 выкинут из манифестов AOSP/LOS/Axion),
+       берём стандартный зеркало-репо waydroid (те же снапшоты, layout как у AOSP) -->
+  <remote name="waydroid" fetch="https://github.com/waydroid" />
+  <project path="prebuilts/vndk/v30" name="android_prebuilts_vndk_v30" remote="waydroid" revision="lineage-20" clone-depth="1" />
 </manifest>

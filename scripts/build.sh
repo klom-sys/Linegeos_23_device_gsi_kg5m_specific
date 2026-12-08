@@ -60,6 +60,15 @@ echo "==> $(date -u +%H:%M:%S) sync OK"
 echo "==> Применение KG5m-патчей"
 bash "$KG5M_DIR/patches/apply_kg5m.sh" "$KG5M_DIR"
 
+# mine #7: у doze base.mk:269 `PRODUCT_EXTRA_VNDK_VERSIONS += 28 29 30` — в A16 снапшотов 28/29 нет,
+# а официальный gsi_release.mk тянет 31-34. Бюджет владельца: только 30-31 (KG5m vendor=A11 → v30 обязателен),
+# 32-34 режем за размер. base.mk парсится ПОСЛЕ gsi_release.mk, поэтому := перебивает его список.
+BASE_MK=device/phh/treble/base.mk
+if [ -f "$BASE_MK" ]; then
+    sed -i 's/^PRODUCT_EXTRA_VNDK_VERSIONS += 28 29 30$/PRODUCT_EXTRA_VNDK_VERSIONS := 30 31/' "$BASE_MK"
+    echo "==> VNDK EXTRA-версии: $(grep -n 'PRODUCT_EXTRA_VNDK_VERSIONS' "$BASE_MK" | head -1)"
+fi
+
 echo "==> $(date -u +%H:%M:%S) fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
