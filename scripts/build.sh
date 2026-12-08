@@ -140,7 +140,7 @@ ES=build/envsetup.sh
 [ -f "$ES" ] && sed -i \
     -e 's/^setupPerf$/setupPerf; echo "MARK: setupPerf done"/' \
     -e 's/^ax_help$/ax_help; echo "MARK: ax_help done"/' \
-    -e 's/^generate_host_overrides$/generate_host_overrides; echo "MARK: host_overrides done"/' \
+    -e 's/^generate_host_overrides$/export BUILD_USERNAME=kg5m BUILD_HOSTNAME=kg5m-builder; echo "MARK: host_overrides replaced (urandom-pipeline hang run26-29)"/' \
     -e 's|^\. \$ANDROID_BUILD_TOP/vendor/lineage/build/envsetup.sh$|. $ANDROID_BUILD_TOP/vendor/lineage/build/envsetup.sh; echo "MARK: lineage envsetup sourced"|' \
     "$ES"
 
