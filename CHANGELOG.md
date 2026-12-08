@@ -63,6 +63,7 @@
 
 - У AxionAOSP `envsetup.sh` (lineage-23.2) вызов `setup_keys()` стоит **до** `export ANDROID_KEY_PATH` — на чистом дереве их `gk` генератор падает с `mkdir: cannot create directory ''` (у самих Axion не стреляет: у них `vendor/lineage-priv/keys` уже существует, и `setup_keys` делает no-op).
 - Фикс: `build.sh` перед `source build/envsetup.sh` создаёт пустую `vendor/lineage-priv/keys` — `setup_keys` пропускается.
+- Вторая мина envsetup (run 47972338987): `setup_ccache` делает `cc_count=$(... | grep -c .)` — `grep -c` на пустом вводе даёт exit 1, а наш `set -e` в build.sh валил весь source молча. У обычных сборщиков envsetup живёт в шелле без `set -e`, поэтому у них не стреляет. Фикс: на время `source build/envsetup.sh` + `lunch` снимаем `set -e`, успех проверяем по коду возврата и непустому `TARGET_PRODUCT`.
 - Подпись: `core/config.mk` при не заданном `PRODUCT_DEFAULT_DEV_CERTIFICATES` падает на стоковый `build/make/target/product/security/testkey` — для GSI этого достаточно, кастомные ключи Axion не нужны.
 
 ## Осознанные компромиссы (безопасность)

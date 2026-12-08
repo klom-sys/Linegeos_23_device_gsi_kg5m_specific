@@ -123,8 +123,20 @@ done
 # Создаём vendor/lineage-priv/keys заранее — setup_keys станет no-op,
 # GSI собирается на дефолтном testkey (config.mk: fallback на build/.../testkey).
 mkdir -p vendor/lineage-priv/keys
+# envsetup писали под интерактивный шелл БЕЗ set -e: внутри есть benign-падения,
+# например setup_ccache: cc_count=$(... | grep -c .) возвращает 1 на пустом вводе
+# (run 47972338987: молчаливый exit 1 сразу после патчей). Снимаем set -e на время
+# source/lunch, успех проверяем по rc и TARGET_PRODUCT.
+set +e
 source build/envsetup.sh
 lunch "$TARGET-userdebug"
+LUNCH_RC=$?
+set -e
+if [ "$LUNCH_RC" != "0" ] || [ -z "$TARGET_PRODUCT" ]; then
+    echo "LUNCH FAILED: rc=$LUNCH_RC TARGET_PRODUCT='$TARGET_PRODUCT' TARGET_BUILD_VARIANT='$TARGET_BUILD_VARIANT'"
+    exit 1
+fi
+echo "LUNCH OK: TARGET_PRODUCT=$TARGET_PRODUCT TARGET_BUILD_VARIANT=$TARGET_BUILD_VARIANT"
 
 if [ "${SMOKE:-0}" = "1" ]; then
     echo "SMOKE OK: sync + патчи + fuck-bpf + lunch $TARGET прошли, сборка пропущена"
