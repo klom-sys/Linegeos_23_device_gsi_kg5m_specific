@@ -49,6 +49,19 @@ FUCKBPF=1 bash <путь>/a17/build.sh a64 N  # доп. прогон fuck-bpf (s
 8. `lunch treble_<arch>_bv<N|S>-userdebug` → `mka systemimage` → упаковка
    (`scripts/pack_artifacts.sh` основного кита: sparse .img + .img.gz для DSU).
 
+## Анализ стоковых дампов
+
+Для сверки вендора с A17-сборкой (VNDK, сеполиси, раскладка 32/64) —
+`a17/analyze_stock.sh`: принимает vendor/system_ext/product .img (sparse или
+raw) или super.img, читает их через debugfs **без монтирования и без root**
+и пишет `kg5m-stock-report.md` (пропсы, VNDK-версия, fstab, vndk-sp-*,
+linker, init-rc, sepolicy). Зависимости: `debugfs`, `simg2img`
+(`android-sdk-libsparse-utils`), опционально `lpdump`/`lpunpack`.
+
+```bash
+bash <путь>/a17/analyze_stock.sh vendor.img system_ext.img   # или super.img
+```
+
 ## Заметки по A17
 
 - **BPF**: внешние реверты по умолчанию не нужны — в A17-сборках Doze обход
