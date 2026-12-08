@@ -23,6 +23,10 @@ INFINITY_BUILD_TYPE := UNOFFICIAL
 # KG5m: RAM-менеджмент, game-mode, perf, без dexpreopt
 $(call inherit-product, device/phh/treble/kg5m_common.mk)
 
+# VNDK: вендор KG5m = v30. Финальный inherit — перекрывает gsi_release.mk
+# (:= 31 32 33 34) и base.mk TD (+= 28 29). Оставляем только 30 (вендор) и 31.
+PRODUCT_EXTRA_VNDK_VERSIONS := 30 31
+
 # Ваниль по умолчанию: vendor common.mk выставляет WITH_GAPPS ?= true — гасим,
 # GMS накатывается LiteGapps-модулем (gapps на a64 сломаны по определению)
 WITH_GAPPS := false

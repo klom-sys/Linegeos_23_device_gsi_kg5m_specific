@@ -15,6 +15,11 @@
   <!-- treble_app (тогглы GSI, включая Universal legacy-kernel BPF fallback) -->
   <project path="treble_app" name="treble_app-doze" remote="doze" revision="master" />
 
+  <!-- VNDK v30 для вендора KG5m: в манифесте Infinity-17 есть только v31-v34.
+       optional=true — если пребилт v30 не вытянется с тега A17, sync не упадёт
+       (build.sh в этом случае урежет список до 31 и предупредит). -->
+  <project path="prebuilts/vndk/v30" name="platform/prebuilts/vndk/v30" remote="aosp" clone-depth="1" optional="true" />
+
   <!-- Трим: ванильному GSI это не нужно, экономим 10-20GB диска -->
   <remove-project optional="true" name="device/google/cuttlefish" />
   <remove-project optional="true" name="device/google/cuttlefish_prebuilts" />

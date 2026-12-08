@@ -57,6 +57,13 @@ FUCKBPF=1 bash <путь>/a17/build.sh a64 N  # доп. прогон fuck-bpf (s
   splash-loop/abort от `netbpfload` при старте.
 - **GApps**: на a64 (arm32_binder64) gapps сломаны всегда (подтверждено Doze) —
   собирать только vanilla, GMS накатывается LiteGapps-модулем как в A16-ките.
+- **VNDK**: вендор KG5m — v30, поэтому оставляем ровно **30-31**: адаптер
+  (`kg5m_infinity17.mk`) финальным inherit'ом перекрывает `gsi_release.mk`
+  базу A17 (`:= 31 32 33 34`) и добавку TD `base.mk` (`+= 28 29`). Пребилт v30
+  в манифесте Infinity-17 отсутствует (там только v31-v34) — он тянется
+  optional-проектом в local_manifest; если с тега A17 его нет, build.sh
+  урезает список до 31 с предупреждением (вендор v30 тогда живёт на текущем
+  снапшоте через vndk-detect).
 - **ADB**: TD-таргеты не выставляют `WITH_ADB_INSECURE` — adb с RSA-авторизацией
   по умолчанию, правка флага не требуется (в дереве TD `flags.mk` нет).
 - **Тест**: сначала только через [DSU Sideloader](https://github.com/VegaBobo/DSU-Sideloader)

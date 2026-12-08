@@ -45,8 +45,13 @@ cp -v "$KG5M_DIR/device-overlay/device/phh/treble/kg5m.prop" \
       "$SCRIPT_DIR/device-overlay/device/phh/treble/kg5m_infinity17.mk" \
       "$TREE/"
 
-echo "==> Трим старых VNDK (вендор KG5m = v30)"
-sed -i 's/^PRODUCT_EXTRA_VNDK_VERSIONS.*/PRODUCT_EXTRA_VNDK_VERSIONS :=/' "$TREE/old-vndk.mk"
+echo "==> VNDK: вендор KG5m = v30, оставляем 30-31 (адаптер перекрывает gsi_release.mk и base.mk TD)"
+if [ ! -d prebuilts/vndk/v30 ]; then
+    echo "WARN: prebuilts/vndk/v30 не синкнулся (нет на теге A17) — список VNDK урезается до 31"
+    echo "      вендор v30 пойдёт на текущем снапшоте через vndk-detect; следи за логами vendor"
+    sed -i 's/^PRODUCT_EXTRA_VNDK_VERSIONS.*/PRODUCT_EXTRA_VNDK_VERSIONS := 31/' \
+        "$TREE/kg5m_infinity17.mk"
+fi
 
 echo "==> RRO-оверлей KG5m -> vendor/hardware_overlay"
 mkdir -p vendor/hardware_overlay/Tecno
