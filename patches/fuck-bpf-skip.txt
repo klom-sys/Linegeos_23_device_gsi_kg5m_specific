@@ -5,3 +5,10 @@
 # ошибке sBpfHandler.init() (лог + return 0 — даже мягче, чем требует доузовский
 # revert, цель которого была убрать abort()); hunk не совпадает по содержимому.
 packages/modules/Connectivity/0003-Revert-netdupdatable-add-back-abort-on-init-fail.patch
+#
+# AxionAOSP lineage-23.2: доузовский 0007 не ложится на их NetBpfLoad.cpp —
+# проверки версии ядра там уже ALOGW без return (hunk #2 не нужен), а bpf_jit/
+# createDir-хунки (#8) разъехались с их правками isAtLeastKernelVersion(4,14).
+# Применяем вместо него наш адаптированный вариант целиком:
+# patches/fuck-bpf-fix/packages/modules/Connectivity/0007-...-Axion-adapted.patch
+packages/modules/Connectivity/0007-Support-non-working-BPF-maps-on-old-BPF-less-kernel.patch

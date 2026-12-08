@@ -49,6 +49,8 @@
 
 - [fuck-bpf](https://github.com/Doze-off/fuck-bpf) (34 патча) применяется к исходникам после sync — реверты BPF-требований A16 QPR2, протестировано для ядер 4.19/4.14. Наше ядро 4.19.127 = ровно порог.
 - Часть патчей доуз уже влита в саму базу (например epoll_pwait2-fallback в BLASTBufferQueue у Axion): перед применением каждый патч проверяется `git apply --reverse --check` — уже применённые пропускаются; конфликтные — git am -3, в последнюю очередь `patch -p1 -l -F3`.
+- Скип-лист `patches/fuck-bpf-skip.txt` — патчи, которые база уже решает иначе: 0003 (netdupdatable abort() Axion вырезал сам), 0007 (BPF-less support — см. ниже).
+- `patches/fuck-bpf-fix/packages/modules/Connectivity/0007-*-Axion-adapted.patch` — наш адаптированный вариант доузовского «Support non-working BPF maps»: проверки версии ядра у Axion уже только ALOGW, а bpf_jit/createDir-хунки переписаны в семантику доуза (`failed = true` вместо `return 24–31`), применяется после основного цикла шагом `fuck-bpf-fix`.
 
 ## 7. Оверлей KG5m (файл добавлен)
 

@@ -104,6 +104,16 @@ for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u)
     done
 done
 
+echo "==> fuck-bpf-fix: наши адаптированные патчи (база разъехалась с доузом)"
+while IFS= read -r FP; do
+    SUB="${FP#"$KG5M_DIR"/patches/fuck-bpf-fix/}"
+    SUB="$(dirname "$SUB")"
+    echo "  -> $SUB/$(basename "$FP")"
+    (cd "$SUB" && git apply --whitespace=nowarn "$FP") \
+        || { echo "FIX PATCH FAILED: $FP"; exit 1; }
+    (cd "$SUB" && git add -A >/dev/null 2>&1 && git commit -qm "kg5m-fix: $(basename "$FP")" >/dev/null 2>&1 || true)
+done < <(find "$KG5M_DIR/patches/fuck-bpf-fix" -name '*.patch' | sort)
+
 source build/envsetup.sh
 lunch "$TARGET-userdebug"
 
