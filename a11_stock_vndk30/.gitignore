@@ -1,0 +1,7 @@
+super.img
+vendor.img
+system_ext.img
+product.img
+*.raw
+*.img.gz
+kg5m-stock-report.md

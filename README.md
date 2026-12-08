@@ -2,7 +2,7 @@
 
 Кастомные TrebleDroid-GSI сборки для **TECNO Spark Go 2022 (KG5m)** — 32-бит, 2GB RAM, ядро 4.19.127.
 
-Основано на дереве [Doze-off/device_phh_treble-doze](https://github.com/Doze-off/device_phh_treble-doze) (`android-16.0`) с нашими добавками. Полный список изменений — в [CHANGELOG.md](CHANGELOG.md), факты о железе — в [NOTES.md](NOTES.md).
+Основано на дереве [Doze-off/device_phh_treble-doze](https://github.com/Doze-off/device_phh_treble-doze) (`android-16.0`) с нашими добавками. Полный список изменений — в [CHANGELOG.md](CHANGELOG.md), факты о железе — в [NOTES.md](NOTES.md), изучение свежих сборок Doze-off и рецепт порта их последних версий под a64 — в [PORTING.md](PORTING.md).
 
 ## Базы
 
