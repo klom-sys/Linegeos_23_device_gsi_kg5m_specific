@@ -126,20 +126,47 @@ done
 # GSI собирается на дефолтном testkey (config.mk: fallback на build/.../testkey).
 echo "==> $(date -u +%H:%M:%S) source envsetup.sh + lunch"
 mkdir -p vendor/lineage-priv/keys
-# envsetup писали под интерактивный шелл БЕЗ set -e: внутри есть benign-падения,
-# например setup_ccache: cc_count=$(... | grep -c .) возвращает 1 на пустом вводе
-# (run 47972338987: молчаливый exit 1 сразу после патчей). Снимаем set -e на время
-# source/lunch, успех проверяем по rc и TARGET_PRODUCT.
+# envsetup писали под интерактивный шелл БЕЗ set -e: внутри есть benign-падения
+# (setup_ccache: grep -c . на пустом вводе = rc 1) — снимаем set -e на время source/lunch.
+#
+# roomservice.py зовётся из их lunch() в ОБЕИХ ветках и ходит в GitHub API без
+# таймаута — hangs #26/#27. Device-autofetch нам не нужен (все деревья в local_manifest):
+# превращаем его в no-op.
+RS=vendor/lineage/build/tools/roomservice.py
+[ -f "$RS" ] && printf '#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n' > "$RS"
+
+# Маркеры внутрь их envsetup — hang #26 был в тишине после ax_help, точное место неясно.
+ES=build/envsetup.sh
+[ -f "$ES" ] && sed -i \
+    -e 's/^setupPerf$/setupPerf; echo "MARK: setupPerf done"/' \
+    -e 's/^ax_help$/ax_help; echo "MARK: ax_help done"/' \
+    -e 's/^generate_host_overrides$/generate_host_overrides; echo "MARK: host_overrides done"/' \
+    -e 's|^\. \$ANDROID_BUILD_TOP/vendor/lineage/build/envsetup.sh$|. $ANDROID_BUILD_TOP/vendor/lineage/build/envsetup.sh; echo "MARK: lineage envsetup sourced"|' \
+    "$ES"
+
+# Формат lunch Axion — трёхчастный: product-release-variant (release = bp4a, см. vendor/lineage/vars).
+REL=$(cat vendor/lineage/vars/aosp_target_release 2>/dev/null || echo bp4a)
+export TARGET REL
 set +e
-source build/envsetup.sh
-lunch "$TARGET-userdebug"
-LUNCH_RC=$?
+timeout -k 5 15m bash -c '
+    set +e
+    source build/envsetup.sh
+    lunch "$TARGET-$REL-userdebug"
+    echo "LUNCH-INSIDE rc=$?"
+    export -p > /tmp/kg5m_lunch.env
+'
+RC=$?
 set -e
-if [ "$LUNCH_RC" != "0" ] || [ -z "$TARGET_PRODUCT" ]; then
-    echo "LUNCH FAILED: rc=$LUNCH_RC TARGET_PRODUCT='$TARGET_PRODUCT' TARGET_BUILD_VARIANT='$TARGET_BUILD_VARIANT'"
+if [ "$RC" != "0" ] || [ ! -f /tmp/kg5m_lunch.env ]; then
+    echo "LUNCH FAILED: wrapper rc=$RC (124=timeout 15m — см. последний MARK в логе)"
     exit 1
 fi
-echo "LUNCH OK: TARGET_PRODUCT=$TARGET_PRODUCT TARGET_BUILD_VARIANT=$TARGET_BUILD_VARIANT"
+source /tmp/kg5m_lunch.env
+if [ -z "$TARGET_PRODUCT" ]; then
+    echo "LUNCH FAILED: TARGET_PRODUCT пустой (lunch rc был $RC — см. LUNCH-INSIDE в логе)"
+    exit 1
+fi
+echo "LUNCH OK: TARGET_PRODUCT=$TARGET_PRODUCT RELEASE=$TARGET_RELEASE VARIANT=$TARGET_BUILD_VARIANT"
 
 if [ "${SMOKE:-0}" = "1" ]; then
     echo "SMOKE OK: sync + патчи + fuck-bpf + lunch $TARGET прошли, сборка пропущена"
