@@ -38,13 +38,15 @@ fi
 mkdir -p .repo/local_manifests
 cp "$KG5M_DIR/local_manifests/$LMANIFEST" .repo/local_manifests/kg5m.xml
 
-echo "==> repo sync"
-repo sync -c -j"$JOBS" --no-tags --no-clone-bundle --fail-fast
+echo "==> $(date -u +%H:%M:%S) repo sync (timeout 45m)"
+timeout 45m repo sync -c -j"$JOBS" --no-tags --no-clone-bundle --fail-fast \
+    || { echo "SYNC FAILED/TIMEOUT rc=$?"; exit 1; }
+echo "==> $(date -u +%H:%M:%S) sync OK"
 
 echo "==> Применение KG5m-патчей"
 bash "$KG5M_DIR/patches/apply_kg5m.sh" "$KG5M_DIR"
 
-echo "==> fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
+echo "==> $(date -u +%H:%M:%S) fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
 fi
@@ -101,7 +103,7 @@ for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u)
         fi
         echo "     конфликт с базой — unshallow + git am -3"
         # у worktrees repo ремоут не origin, а aosp/axion/lineage — берём первый живой
-        (cd "$MB" && R=$(git remote | head -1) && git fetch --unshallow "$R") || true
+        (cd "$MB" && R=$(git remote | head -1) && timeout 20m git fetch --unshallow "$R") || echo "     unshallow timeout/fail (продолжаем)"
         if (cd "$MB" && git am --abort >/dev/null 2>&1 || true; git am "$P") 2>/dev/null; then
             echo "     git am -3: OK"
             continue
@@ -122,6 +124,7 @@ done
 # поэтому на чистом дереве их gk падает с mkdir '' (run 47968042617).
 # Создаём vendor/lineage-priv/keys заранее — setup_keys станет no-op,
 # GSI собирается на дефолтном testkey (config.mk: fallback на build/.../testkey).
+echo "==> $(date -u +%H:%M:%S) source envsetup.sh + lunch"
 mkdir -p vendor/lineage-priv/keys
 # envsetup писали под интерактивный шелл БЕЗ set -e: внутри есть benign-падения,
 # например setup_ccache: cc_count=$(... | grep -c .) возвращает 1 на пустом вводе
