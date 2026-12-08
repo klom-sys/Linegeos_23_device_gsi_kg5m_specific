@@ -145,7 +145,9 @@ ES=build/envsetup.sh
     "$ES"
 
 # Формат lunch Axion — трёхчастный: product-release-variant (release = bp4a, см. vendor/lineage/vars).
-REL=$(cat vendor/lineage/vars/aosp_target_release 2>/dev/null || echo bp4a)
+REL=$(sed -n "s/^aosp_target_release=//p" vendor/lineage/vars/aosp_target_release 2>/dev/null | head -n1 | tr -d "[:space:]")
+[ -z "$REL" ] && REL=bp4a
+echo "==> release var: REL=$REL"
 export TARGET REL
 set +e
 timeout -k 5 15m bash -c '
