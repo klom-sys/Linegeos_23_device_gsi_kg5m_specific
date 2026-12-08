@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- KG5m A17 kit: Infinity-X 4.3 (A17 QPR0) + device tree TrebleDroid android-17.0.
+     Использование: repo init -u https://github.com/ProjectInfinity-X/manifest -b 17,
+     этот файл положить в .repo/local_manifests/. Основной A16-кит не затрагивается. -->
+<manifest>
+  <remote name="td" fetch="https://github.com/TrebleDroid" />
+  <remote name="doze" fetch="https://github.com/Doze-off" />
+
+  <!-- Дерево TrebleDroid для A17-баз (у Doze только android-16.0) -->
+  <project path="device/phh/treble" name="device_phh_treble" remote="td" revision="android-17.0" />
+
+  <!-- Оверлеи TrebleDroid (ветка main — актуальная) -->
+  <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="main" />
+
+  <!-- treble_app (тогглы GSI, включая Universal legacy-kernel BPF fallback) -->
+  <project path="treble_app" name="treble_app-doze" remote="doze" revision="master" />
+
+  <!-- Трим: ванильному GSI это не нужно, экономим 10-20GB диска -->
+  <remove-project optional="true" name="device/google/cuttlefish" />
+  <remove-project optional="true" name="device/google/cuttlefish_prebuilts" />
+  <remove-project optional="true" name="device/google/cuttlefish_vmm" />
+  <remove-project optional="true" name="device/google/trout" />
+  <remove-project optional="true" name="device/generic/trusty" />
+  <remove-project optional="true" name="platform/test/vts" />
+  <remove-project optional="true" name="platform/test/vts-testcase/hal" />
+  <remove-project optional="true" name="platform/test/vts-testcase/kernel" />
+  <remove-project optional="true" name="platform/test/vts-testcase/nbu" />
+  <remove-project optional="true" name="platform/test/vts-testcase/performance" />
+  <remove-project optional="true" name="platform/test/vts-testcase/security" />
+  <remove-project optional="true" name="platform/test/vts-testcase/vndk" />
+  <remove-project optional="true" name="platform/prebuilts/android-emulator" />
+  <remove-project optional="true" name="platform/prebuilts/devtools" />
+  <remove-project optional="true" name="platform/prebuilts/asuite" />
+  <remove-project optional="true" name="platform/prebuilts/clang/host/darwin-x86" />
+  <remove-project optional="true" name="platform/prebuilts/go/darwin-x86" />
+</manifest>
