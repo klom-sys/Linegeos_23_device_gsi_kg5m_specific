@@ -38,9 +38,16 @@ fi
 mkdir -p .repo/local_manifests
 cp "$KG5M_DIR/local_manifests/$LMANIFEST" .repo/local_manifests/kg5m.xml
 
-echo "==> $(date -u +%H:%M:%S) repo sync (timeout 45m)"
-timeout 45m repo sync -c -j"$JOBS" --no-tags --no-clone-bundle --fail-fast \
-    || { echo "SYNC FAILED/TIMEOUT rc=$?"; exit 1; }
+echo "==> $(date -u +%H:%M:%S) repo sync (timeout 45m, 3 попытки — googlesource периодически отдаёт HTTP 503, mine #5b)"
+SYNC_OK=0
+for ATTEMPT in 1 2 3; do
+    if timeout 45m repo sync -c -j"$JOBS" --no-tags --no-clone-bundle --fail-fast; then
+        SYNC_OK=1; break
+    fi
+    echo "==> sync попытка $ATTEMPT провалилась rc=$? (503/сеть?) — повтор через 30с"
+    sleep 30
+done
+[ "$SYNC_OK" = "1" ] || { echo "SYNC FAILED: 3 попытки исчерпаны"; exit 1; }
 echo "==> $(date -u +%H:%M:%S) sync OK"
 
 echo "==> Применение KG5m-патчей"
