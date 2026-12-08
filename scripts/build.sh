@@ -118,6 +118,11 @@ for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u)
     done
 done
 
+# BUG Axion: setup_keys() в envsetup.sh вызывается ДО export ANDROID_KEY_PATH,
+# поэтому на чистом дереве их gk падает с mkdir '' (run 47968042617).
+# Создаём vendor/lineage-priv/keys заранее — setup_keys станет no-op,
+# GSI собирается на дефолтном testkey (config.mk: fallback на build/.../testkey).
+mkdir -p vendor/lineage-priv/keys
 source build/envsetup.sh
 lunch "$TARGET-userdebug"
 

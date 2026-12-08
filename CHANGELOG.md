@@ -59,6 +59,12 @@
 
 - `vendor_hardware_overlay/Tecno/KG5m/` — стартовый RRO-оверлей (шаблон по образцу Tecno/Camon11). Наполняется по логам с устройства (notch, конфиги MTK) — не ломает, пока пустой.
 
+## 8. Обход бага генерации ключей Axion (в build-скрипте)
+
+- У AxionAOSP `envsetup.sh` (lineage-23.2) вызов `setup_keys()` стоит **до** `export ANDROID_KEY_PATH` — на чистом дереве их `gk` генератор падает с `mkdir: cannot create directory ''` (у самих Axion не стреляет: у них `vendor/lineage-priv/keys` уже существует, и `setup_keys` делает no-op).
+- Фикс: `build.sh` перед `source build/envsetup.sh` создаёт пустую `vendor/lineage-priv/keys` — `setup_keys` пропускается.
+- Подпись: `core/config.mk` при не заданном `PRODUCT_DEFAULT_DEV_CERTIFICATES` падает на стоковый `build/make/target/product/security/testkey` — для GSI этого достаточно, кастомные ключи Axion не нужны.
+
 ## Осознанные компромиссы (безопасность)
 
 1. fuck-bpf — реверты BPF: цена загрузки A16 на ядре 4.19.
