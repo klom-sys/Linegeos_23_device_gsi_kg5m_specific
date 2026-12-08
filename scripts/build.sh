@@ -41,7 +41,14 @@ cp "$KG5M_DIR/local_manifests/$LMANIFEST" .repo/local_manifests/kg5m.xml
 echo "==> $(date -u +%H:%M:%S) repo sync (timeout 45m, 3 попытки — googlesource периодически отдаёт HTTP 503, mine #5b)"
 SYNC_OK=0
 for ATTEMPT in 1 2 3; do
-    if timeout 45m repo sync -c -j"$JOBS" --no-tags --no-clone-bundle --fail-fast; then
+    if [ "$ATTEMPT" -gt 1 ]; then
+        echo "==> чистка tmp_pack_* после провала (ENOSPC-профилактика, mine #5c)"
+        find .repo -type f \( -name "tmp_pack_*" -o -name "*.pack.tmp" \) -delete 2>/dev/null || true
+        df -h /mnt/build | tail -1 || true
+    fi
+    FF="--fail-fast"
+    [ "$ATTEMPT" -gt 1 ] && FF=""
+    if timeout 45m repo sync -c -j"$JOBS" --no-tags --no-clone-bundle $FF; then
         SYNC_OK=1; break
     fi
     echo "==> sync попытка $ATTEMPT провалилась rc=$? (503/сеть?) — повтор через 30с"
