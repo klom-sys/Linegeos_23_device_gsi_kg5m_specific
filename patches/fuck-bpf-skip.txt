@@ -12,3 +12,16 @@ packages/modules/Connectivity/0003-Revert-netdupdatable-add-back-abort-on-init-f
 # Применяем вместо него наш адаптированный вариант целиком:
 # patches/fuck-bpf-fix/packages/modules/Connectivity/0007-...-Axion-adapted.patch
 packages/modules/Connectivity/0007-Support-non-working-BPF-maps-on-old-BPF-less-kernel.patch
+#
+# AxionAOSP lineage-23.2: проверки версии ядра в NetBpfLoad.cpp/BpfHandler.cpp
+# уже вырезаны (ALOGW/нет return) — доузовский 0010 семантически применён.
+packages/modules/Connectivity/0010-Connectivity-Relax-kernel-version-requirement.patch
+#
+# LineageOS lineage-23.2: session keyring workaround (FscryptInstallKeyring,
+# libkeyutils) уже возвращён самой LineageOS.
+system/core/0003-Revert-init-remove-session-keyring-workaround-for-ol.patch
+#
+# 0013 написан доузом поверх своего же 0007; у нас на этом месте стоит наш
+# адаптированный 0007, из-за чего hunk getDataSaverEnabled не ложится.
+# Применяем наш адаптированный 0013 (тот же смысл, исправленный hunk #4):
+packages/modules/Connectivity/0013-net-Gracefully-fallback-when-eBPF-firewall-maps-are-unavailable.patch

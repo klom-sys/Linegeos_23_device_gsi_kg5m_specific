@@ -62,12 +62,26 @@ for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u)
             echo "     уже в базе — пропускаем"
             continue
         fi
-        # скип-лист: база уже решила проблему иначе (см. patches/fuck-bpf-skip.txt)
+        # скип-лист: база уже решила проблему иначе (см. patches/fuck-bpf-skip.txt);
+        # если для этого патча есть наш fix с тем же номером — применяем его здесь же
         PL="${P#"$ROOT"/fuck-bpf/}"
         PL="${PL#./}"
         if [ -f "$KG5M_DIR/patches/fuck-bpf-skip.txt" ] \
             && grep -v '^#' "$KG5M_DIR/patches/fuck-bpf-skip.txt" | grep -qxF "$PL"; then
-            echo "     в скип-листе (база уже решила иначе) — пропускаем"
+            FIXDIR="$KG5M_DIR/patches/fuck-bpf-fix/$(dirname "$PL")"
+            PREFIX="$(basename "$P" | cut -d- -f1)"
+            FIXES=""
+            [ -d "$FIXDIR" ] && FIXES=$(ls "$FIXDIR"/"$PREFIX"-*.patch 2>/dev/null || true)
+            if [ -n "$FIXES" ]; then
+                for FP in $FIXES; do
+                    echo "     в скип-листе — применяем наш fix: $(basename "$FP")"
+                    (cd "$MB" && git apply --whitespace=nowarn "$FP") \
+                        || { echo "FIX PATCH FAILED: $FP"; exit 1; }
+                    (cd "$MB" && git add -A >/dev/null 2>&1 && git commit -qm "kg5m-fix: $(basename "$FP")" >/dev/null 2>&1 || true)
+                done
+            else
+                echo "     в скип-листе (база уже решила иначе) — пропускаем"
+            fi
             continue
         fi
         # патчи-«создатели файлов»: если все create-цели уже есть в базе — патч уже применён
@@ -104,10 +118,14 @@ for MB in $(cd fuck-bpf && find . -name '*.patch' -exec dirname {} \; | sort -u)
     done
 done
 
-echo "==> fuck-bpf-fix: наши адаптированные патчи (база разъехалась с доузом)"
+echo "==> fuck-bpf-fix: наши адаптированные патчи, если ещё не применены"
 while IFS= read -r FP; do
     SUB="${FP#"$KG5M_DIR"/patches/fuck-bpf-fix/}"
     SUB="$(dirname "$SUB")"
+    if (cd "$SUB" && git apply --reverse --check "$FP") 2>/dev/null; then
+        echo "  -> $SUB/$(basename "$FP") — уже применён, скип"
+        continue
+    fi
     echo "  -> $SUB/$(basename "$FP")"
     (cd "$SUB" && git apply --whitespace=nowarn "$FP") \
         || { echo "FIX PATCH FAILED: $FP"; exit 1; }
