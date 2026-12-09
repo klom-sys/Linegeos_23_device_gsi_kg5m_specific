@@ -78,6 +78,13 @@ for BP in prebuilts/vndk/v30/*/Android.bp; do
     sed -i '/^[[:space:]]*notice: /d' "$BP"
 done
 
+# mine #14 (runs 48375538322 #43 / 48381574249 #44): platform_testing/tools/automotive/proxy
+# зависит от cuttlefish_base из удалённого cuttlefish. Сам platform_testing удалять нельзя —
+# в нём tradefed_defaults/tradefed_errorprone_defaults (libraries/tradefed-error-prone) и
+# MotionTestDefaults (libraries/motion), на них ссылаются AdServices/loganalysis/suite_harness.
+# Вырезаем единственный зависящий каталог.
+rm -rf platform_testing/tools/automotive/proxy
+
 echo "==> $(date -u +%H:%M:%S) fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
