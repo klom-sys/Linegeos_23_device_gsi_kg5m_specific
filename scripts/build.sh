@@ -149,6 +149,18 @@ done
 # GSI собирается на дефолтном testkey (config.mk: fallback на build/.../testkey).
 echo "==> $(date -u +%H:%M:%S) source envsetup.sh + lunch"
 mkdir -p vendor/lineage-priv/keys
+
+# BUG Infinity: доузовский device/phh/treble/infinity.mk жёстко ставит
+# INFINITY_BUILD_TYPE := OFFICIAL, а vendor/infinity/config/common.mk:454 при OFFICIAL
+# безусловно включает vendor/infinity-priv/keys/keys.mk (run 48339188051 #37).
+# Приватных ключей Infinity у нас нет и не надо — GSI собирается на тесткее
+# (config.mk: fallback на build/.../testkey при не заданном сертификате).
+# Создаём заглушку, явно повторяющую этот дефолт.
+INFINITY_KEYS=vendor/infinity-priv/keys/keys.mk
+if [ ! -f "$INFINITY_KEYS" ]; then
+    mkdir -p "$(dirname "$INFINITY_KEYS")"
+    printf 'PRODUCT_DEFAULT_DEV_CERTIFICATE := build/make/target/product/security/testkey\n' > "$INFINITY_KEYS"
+fi
 # envsetup писали под интерактивный шелл БЕЗ set -e: внутри есть benign-падения
 # (setup_ccache: grep -c . на пустом вводе = rc 1) — снимаем set -e на время source/lunch.
 #
