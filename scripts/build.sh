@@ -183,12 +183,20 @@ ES=build/envsetup.sh
 REL=$(sed -n "s/^aosp_target_release=//p" vendor/lineage/vars/aosp_target_release 2>/dev/null | head -n1 | tr -d "[:space:]")
 [ -z "$REL" ] && REL=bp4a
 echo "==> release var: REL=$REL"
-export TARGET REL
+# Формат lunch зависит от базы: у Axion трёхчастный product-release-variant (mine #5),
+# у Infinity (LOS envsetup) двухчастный product-variant — трёхчастный склеивается
+# в variant "bp4a-userdebug" и роняет envsetup.mk:356 (run 48345476057 #38).
+case "$BASE" in
+    axion) LUNCH_TARGET="$TARGET-$REL-userdebug" ;;
+    infinity) LUNCH_TARGET="$TARGET-userdebug" ;;
+esac
+echo "==> lunch target: $LUNCH_TARGET"
+export TARGET LUNCH_TARGET
 set +e
 timeout -k 5 15m bash -c '
     set +e
     source build/envsetup.sh
-    lunch "$TARGET-$REL-userdebug"
+    lunch "$LUNCH_TARGET"
     echo "LUNCH-INSIDE rc=$?"
     export -p > /tmp/kg5m_lunch.env
 '
