@@ -69,6 +69,15 @@ if [ -f "$BASE_MK" ]; then
     echo "==> VNDK EXTRA-версии: $(grep -n 'PRODUCT_EXTRA_VNDK_VERSIONS' "$BASE_MK" | head -1)"
 fi
 
+# mine #12 (run 48363170409 #41): снапшот v30 из waydroid собран soong'ом эпохи A13 —
+# его Android.bp держат свойство notice, которого в soong A16 больше нет
+# (unrecognized property "notice" на генерации ninja). Вычищаем строки notice —
+# на прекомпилированные снапшоты лицензионные пути не влияют.
+for BP in prebuilts/vndk/v30/*/Android.bp; do
+    [ -f "$BP" ] || continue
+    sed -i '/^[[:space:]]*notice: /d' "$BP"
+done
+
 echo "==> $(date -u +%H:%M:%S) fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
