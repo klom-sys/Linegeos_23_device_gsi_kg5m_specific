@@ -21,6 +21,13 @@ packages/modules/Connectivity/0010-Connectivity-Relax-kernel-version-requirement
 # libkeyutils) уже возвращён самой LineageOS.
 system/core/0003-Revert-init-remove-session-keyring-workaround-for-ol.patch
 #
+# ProjectInfinity-X frameworks_native (ветка 16): epoll_pwait2-фоллбэк уже в самой базе
+# (epoll_wait_with_timeout в libs/gui/BLASTBufferQueue.cpp — причём лучше доузовского:
+# std::atomic<bool> вместо static bool + clamp timeoutMs по INT_MAX), run 48164790776 #36.
+# Побайтово не совпадает — git apply --reverse --check не срабатывает, а git am/patch
+# роняет hunk #2; семантически патч применён.
+frameworks/native/0001-BLASTBufferQueue-Add-epoll_pwait2-fallback.patch
+#
 # 0013 написан доузом поверх своего же 0007; у нас на этом месте стоит наш
 # адаптированный 0007, из-за чего hunk getDataSaverEnabled не ложится.
 # Применяем наш адаптированный 0013 (тот же смысл, исправленный hunk #4):
