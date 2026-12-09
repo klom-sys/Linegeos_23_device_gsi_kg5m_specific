@@ -45,5 +45,13 @@
        В A16 official GSI поддерживает только v31+ (v30 выкинут из манифестов AOSP/LOS/Axion),
        берём стандартный зеркало-репо waydroid (те же снапшоты, layout как у AOSP) -->
   <remote name="waydroid" fetch="https://github.com/waydroid" />
+  <!-- NB: vendor/interfaces НУЖЕН: там определены vendor-HIDL стаби (mediatek/samsung/
+       xiaomi/oneplus/huawei/goodix), на которые ссылается device/phh/treble/cmds
+       (run 48424394153 #51 xiaomi-displayfeature; agolddaemon #50). Так делает и официальный
+       README doze (clone TrebleDroid/vendor_interfaces в vendor/interfaces).
+       QcRilAm — пакет из doze base.mk:256, в манифесте баз нет -->
+  <project path="vendor/interfaces" name="vendor_interfaces" remote="td" revision="android-16.0" clone-depth="1" />
+  <remote name="andycgyan" fetch="https://github.com/AndyCGYan" />
+  <project path="packages/apps/QcRilAm" name="android_packages_apps_QcRilAm" remote="andycgyan" revision="master" clone-depth="1" />
   <project path="prebuilts/vndk/v30" name="android_prebuilts_vndk_v30" remote="waydroid" revision="lineage-20" clone-depth="1" />
 </manifest>
