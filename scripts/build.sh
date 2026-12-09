@@ -85,6 +85,16 @@ done
 # Вырезаем единственный зависящий каталог.
 rm -rf platform_testing/tools/automotive/proxy
 
+# mine #17 (run 48401396184 #47): libassemblevintf/assemble_vintf (system/libvintf) зависят от
+# libvts_vintf_test_common — модуль определён в test/vts-testcase/hal/treble/vintf (репо выпилено
+# trim'ом целиком ради testcase-хвостов). Возвращаем только модуль: три файла из AOSP
+# (android-16.0.0_r4) вендорены в extras/ и копируются на своё место в дереве.
+VTSC=test/vts-testcase/hal/treble/vintf/libvts_vintf_test_common
+if [ ! -f "$VTSC/Android.bp" ]; then
+    mkdir -p "$VTSC/include/libvts_vintf_test_common"
+    cp -r "$KG5M_DIR/extras/libvts_vintf_test_common/." "$VTSC/"
+    echo "==> восстановлен $VTSC (vts-tradefed-модуль для libassemblevintf)"
+fi
 echo "==> $(date -u +%H:%M:%S) fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
