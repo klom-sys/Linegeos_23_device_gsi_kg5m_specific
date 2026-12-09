@@ -36,7 +36,8 @@
   <remove-project optional="true" name="LineageOS/android_device_generic_goldfish" />
   <remove-project optional="true" name="platform/prebuilts/clang/host/darwin-x86" />
   <remove-project optional="true" name="platform/prebuilts/go/darwin-x86" />
-  <remove-project optional="true" name="platform/prebuilts/gcc/linux-x86/host/x86_64-w64-mingw32-4.8" />
+  <!-- NB: mingw-4.8 НЕ удаляем: там определён libwinpthread, на него ссылается
+       system/logging/liblog (liblog_headers) — soong-анализ падает без него (run 48388106313 #45) -->
   <remove-project optional="true" name="platform/prebuilts/devtools" />
   <remove-project optional="true" name="platform/prebuilts/asuite" />
   <!-- VNDK v30 снапшот (KG5m vendor = Android 11 → ro.vndk.version=30).
