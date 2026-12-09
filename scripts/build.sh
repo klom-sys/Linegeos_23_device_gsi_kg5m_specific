@@ -120,6 +120,12 @@ open(p, 'w').write(s)
 PYEOF
     echo "==> agold-cmd вырезан из $PHH_CMDS"
 fi
+
+# mine #21 (run 48429694502 #52): vendor/interfaces (TrebleDroid android-16.0) собран под
+# AOSP, где android.hardware.vibrator@1.0 (HIDL) ещё есть; в LOS hardware/interfaces
+# (lineage-23.2) HIDL vibrator выпилен — остался только aidl. Единственный зависящий —
+# vendor/lge/hardware/vibrator (LGE-стаб, GSI не нужен). Вырезаем каталог.
+rm -rf vendor/interfaces/vendor/lge/hardware/vibrator
 echo "==> $(date -u +%H:%M:%S) fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
