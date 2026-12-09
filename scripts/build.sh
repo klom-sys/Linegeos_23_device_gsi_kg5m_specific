@@ -99,6 +99,11 @@ if [ ! -f "$VTSC/Android.bp" ]; then
     cp -r "$KG5M_DIR/extras/libvts_vintf_test_common/include/." "$VTSC/include/"
     echo "==> восстановлен $VTSC (модуль для libassemblevintf)"
 fi
+
+# mine #18 (run 48413429760 #49): test/vts/tests/kernel_proc_file_api_test зависит от
+# vts_vndk_utils, определённого в выпиленном test/vts-testcase/vndk. tests/ — только
+# тестовые модули, GSI не нужны (vts-tradefed живёт в tools/). Вырезаем каталог целиком.
+rm -rf test/vts/tests
 echo "==> $(date -u +%H:%M:%S) fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
