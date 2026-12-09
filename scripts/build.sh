@@ -104,6 +104,22 @@ fi
 # vts_vndk_utils, определённого в выпиленном test/vts-testcase/vndk. tests/ — только
 # тестовые модули, GSI не нужны (vts-tradefed живёт в tools/). Вырезаем каталог целиком.
 rm -rf test/vts/tests
+
+# mine #19 (run 48419029020 #50): doze cmds/Android.bp определяет agold-cmd — MTK-отладочная
+# утилита, зависящая от vendor.mediatek.hardware.agolddaemon-V1-cpp. Определения интерфейса в
+# дереве нет (vendor/interfaces из TrebleDroid в манифест Infinity не входит), а сам agold-cmd
+# ни в один PRODUCT_PACKAGES не входит. Вырезаем блок целиком.
+PHH_CMDS=device/phh/treble/cmds/Android.bp
+if [ -f "$PHH_CMDS" ] && grep -q '"agold-cmd"' "$PHH_CMDS"; then
+    python3 - "$PHH_CMDS" <<'PYEOF'
+import re, sys
+p = sys.argv[1]
+s = open(p).read()
+s = re.sub(r'cc_binary \{\n\tname: "agold-cmd",.*?\n\}\n', '', s, flags=re.S)
+open(p, 'w').write(s)
+PYEOF
+    echo "==> agold-cmd вырезан из $PHH_CMDS"
+fi
 echo "==> $(date -u +%H:%M:%S) fuck-bpf: реверты BPF-требований A16 QPR2 (ядро 4.19.127)"
 if [ ! -d fuck-bpf ]; then
     git clone --depth=1 https://github.com/Doze-off/fuck-bpf.git
