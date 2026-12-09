@@ -15,6 +15,10 @@
   <remove-project optional="true" name="tejas101k/vendor_google_gms" />
   <remove-project optional="true" name="device/google/cuttlefish" />
   <remove-project optional="true" name="device/google/cuttlefish_prebuilts" />
+  <!-- ссылаются на модули cuttlefish_host/cuttlefish_guest_only из удалённого cuttlefish
+       (run 48369406370 #42) -->
+  <remove-project optional="true" name="device/google/cuttlefish_vmm" />
+  <remove-project optional="true" name="device/google/trout" />
   <remove-project optional="true" name="LineageOS/android_device_google_car" />
   <remove-project optional="true" name="platform/test/vts" />
   <remove-project optional="true" name="platform/test/vts-testcase/hal" />
