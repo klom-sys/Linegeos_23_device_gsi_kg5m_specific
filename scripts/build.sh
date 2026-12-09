@@ -199,6 +199,7 @@ timeout -k 5 15m bash -c '
     lunch "$LUNCH_TARGET"
     echo "LUNCH-INSIDE rc=$?"
     export -p > /tmp/kg5m_lunch.env
+    declare -f > /tmp/kg5m_funcs.sh
 '
 RC=$?
 set -e
@@ -207,6 +208,9 @@ if [ "$RC" != "0" ] || [ ! -f /tmp/kg5m_lunch.env ]; then
     exit 1
 fi
 source /tmp/kg5m_lunch.env
+# mka/m — функции envsetup, export -p их не переносит; без этого mka = command not found (127,
+# run 48356800605 #40) — до этой строки прогоны раньше не доходили (все падали раньше).
+[ -f /tmp/kg5m_funcs.sh ] && source /tmp/kg5m_funcs.sh
 if [ -z "$TARGET_PRODUCT" ]; then
     echo "LUNCH FAILED: TARGET_PRODUCT пустой (lunch rc был $RC — см. LUNCH-INSIDE в логе)"
     exit 1
