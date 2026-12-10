@@ -159,6 +159,24 @@ done
 # Корневой Android.bp — только лицензии. Вырезаем каталог целиком (прецедент device/generic/car).
 rm -rf external/openwrt-prebuilts
 
+# mine #32 (run 48484645735 #65): genrule trusty_tee_package (trusty/vendor/google/aosp/scripts)
+# включён soong-конфигом trusty_tee и тянет trusty_qemu_system_aarch64 — cc_prebuilt_binary
+# qemu-system-aarch64 из prebuilts/android-emulator/trusty-x86_64 (репо вырезано: гигабайтные
+# эмуляторные пребилды; в device/generic/trusty его нет — там только конфиги). Genrule —
+# dist-only артефакт CI, в образ не входит; других потребителей trusty_qemu_system_aarch64
+# в скриптах нет (проверено). Вырезаем блок python-ом (прецедент agold-cmd #50).
+TRUSTY_BP=trusty/vendor/google/aosp/scripts/Android.bp
+if [ -f "$TRUSTY_BP" ] && grep -q '"trusty_tee_package"' "$TRUSTY_BP"; then
+    python3 - "$TRUSTY_BP" <<'PYEOF'
+import re, sys
+p = sys.argv[1]
+s = open(p).read()
+s = re.sub(r'genrule \{\n    name: "trusty_tee_package",.*?\n\}\n', '', s, flags=re.S)
+open(p, 'w').write(s)
+PYEOF
+    echo "==> trusty_tee_package вырезан из $TRUSTY_BP"
+fi
+
 # mine #19 (run 48419029020 #50): doze cmds/Android.bp определяет agold-cmd — MTK-отладочная
 # утилита, зависящая от vendor.mediatek.hardware.agolddaemon-V1-cpp. Определения интерфейса в
 # дереве нет (vendor/interfaces из TrebleDroid в манифест Infinity не входит), а сам agold-cmd
