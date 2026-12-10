@@ -134,6 +134,17 @@ PYEOF
     echo "==> vibrator-lge вырезан из $PHH_CMDS"
 fi
 
+# mine #23 (run 48442409852 #55): aosp_system_image (build/make/target/product/gsi) ссылается
+# на модуль WallpaperCropper, но LOS выкинул каталог frameworks/base/packages/WallpaperCropper
+# из своего frameworks_base. Восстанавливаем каталог из AOSP tarball'ом по тегу
+# (Calendar из того же списка — отдельный репо в local_manifest).
+WPC=frameworks/base/packages/WallpaperCropper
+if [ ! -f "$WPC/Android.bp" ]; then
+    mkdir -p "$WPC"
+    curl -fsSL "https://android.googlesource.com/platform/frameworks/base/+archive/refs/tags/android-16.0.0_r4/packages/WallpaperCropper.tar.gz" | tar -x -C "$WPC"
+    echo "==> WallpaperCropper восстановлен из AOSP android-16.0.0_r4"
+fi
+
 # mine #21 (run 48429694502 #52): vendor/interfaces (TrebleDroid android-16.0) собран под
 # AOSP, где android.hardware.vibrator@1.0 (HIDL) ещё есть; в LOS hardware/interfaces
 # (lineage-23.2) HIDL vibrator выпилен — остался только aidl. Единственный зависящий —
