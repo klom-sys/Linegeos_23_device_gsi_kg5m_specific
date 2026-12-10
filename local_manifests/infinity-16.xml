@@ -24,6 +24,9 @@
        ссылается AdServices/loganalysis/suite_harness; его каталог tools/automotive/proxy
        (единственный зависящий от cuttlefish_base) вырезает build.sh (runs #43/#44) -->
   <remove-project optional="true" name="LineageOS/android_device_google_car" />
+  <!-- automotive-эмулятор, зависит от удалённого goldfish (libqemud.ranchu — run 48438131176 #54);
+       device-дерево, GSI не нужно -->
+  <remove-project optional="true" name="LineageOS/android_device_generic_car" />
   <!-- NB: platform/test/vts НЕ удаляем: там определён vts-tradefed, на него ссылается
        build/soong/test_suites (general-tests) и packages/services/Car (run 48395329344 #46);
        testcase-хвосты (hal/kernel/...) остаются выпиленными -->

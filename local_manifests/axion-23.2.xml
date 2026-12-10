@@ -22,6 +22,9 @@
   <remove-project optional="true" name="device/google/cuttlefish_vmm" />
   <remove-project optional="true" name="device/google/trout" />
   <remove-project optional="true" name="LineageOS/android_device_google_car" />
+  <!-- automotive-эмулятор, зависит от удалённого goldfish (libqemud.ranchu — run 48438131176 #54);
+       device-дерево, GSI не нужно -->
+  <remove-project optional="true" name="LineageOS/android_device_generic_car" />
   <remove-project optional="true" name="LineageOS/android_device_google_atv" />
   <!-- NB: platform/test/vts НЕ удаляем: там определён vts-tradefed, на него ссылается
        build/soong/test_suites (general-tests) и packages/services/Car (run 48395329344 #46);
