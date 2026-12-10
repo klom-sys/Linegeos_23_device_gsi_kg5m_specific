@@ -141,6 +141,18 @@ BP
     echo "==> восстановлен $TDIRG/Android.bp (dirgroup для trusty)"
 fi
 
+# mine #30 (run 48477061776 #63): vts-testcase/kernel возвращён (#29) ради gen_ltp_config,
+# но его python_test_host vts_kernel_checkpoint_test/vts_kernel_fuse_bpf_test зависят от
+# python-lib vts_vndk_utils — она определена в по-прежнему вырезанном test/vts-testcase/vndk
+# (см. #18). Проверено по зеркалу: других ссылок на vts_vndk_utils в репо нет. Вырезаем строку
+# из libs (тест-хосты в GSI не входят).
+for KTEST_BP in test/vts-testcase/kernel/checkpoint/Android.bp test/vts-testcase/kernel/fuse_bpf/Android.bp; do
+    if [ -f "$KTEST_BP" ] && grep -q '"vts_vndk_utils"' "$KTEST_BP"; then
+        sed -i '/"vts_vndk_utils",/d' "$KTEST_BP"
+        echo "==> $KTEST_BP: vts_vndk_utils вырезан"
+    fi
+done
+
 # mine #19 (run 48419029020 #50): doze cmds/Android.bp определяет agold-cmd — MTK-отладочная
 # утилита, зависящая от vendor.mediatek.hardware.agolddaemon-V1-cpp. Определения интерфейса в
 # дереве нет (vendor/interfaces из TrebleDroid в манифест Infinity не входит), а сам agold-cmd
