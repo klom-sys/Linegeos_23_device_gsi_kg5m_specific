@@ -28,9 +28,10 @@
   <remove-project optional="true" name="LineageOS/android_device_google_atv" />
   <!-- NB: platform/test/vts НЕ удаляем: там определён vts-tradefed, на него ссылается
        build/soong/test_suites (general-tests) и packages/services/Car (run 48395329344 #46);
-       testcase-хвосты (hal/kernel/...) остаются выпиленными -->
+       testcase-хвосты (hal/...) остаются вырезанными; vts-testcase/kernel ВОЗВРАЩЁН
+       (run 48473195947 #62): external/ltp/android ссылается на gen_ltp_config
+       (python_binary_host в ltp/testcase/tools), репо ~1-2 МБ -->
   <remove-project optional="true" name="platform/test/vts-testcase/hal" />
-  <remove-project optional="true" name="platform/test/vts-testcase/kernel" />
   <remove-project optional="true" name="platform/test/vts-testcase/nbu" />
   <remove-project optional="true" name="platform/test/vts-testcase/performance" />
   <remove-project optional="true" name="platform/test/vts-testcase/security" />
