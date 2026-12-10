@@ -177,6 +177,38 @@ PYEOF
     echo "==> trusty_tee_package вырезан из $TRUSTY_BP"
 fi
 
+# mine #34 (run 48493474271 #67): make: `FaceUnlock requires non-existent libFaceDetectCA/
+# libMegviiUnlock*/libmegface_faceunlock` — a64 у нас arm32_binder64 (TARGET_ARCH=arm), а эти
+# cc_prebuilt в packages/apps/FaceUnlock объявлены ТОЛЬКО под android_arm64: soong их молча
+# не регистрирует, make падает на required у FaceUnlock. Биометрия лица с vendor-блобами
+# в GSI не нужна. Вырезаем FaceUnlock из всех PRODUCT_PACKAGES в дереве (модуль FaceUnlock
+# и его оверлеи остаются определёнными — просто не ставятся).
+python3 - <<'PYEOF'
+import os, re, sys
+root = os.getcwd()
+hits = []
+for base in ('device', 'vendor', 'build'):
+    for dp, _, fns in os.walk(base):
+        for fn in fns:
+            if not fn.endswith('.mk'):
+                continue
+            p = os.path.join(dp, fn)
+            try:
+                s = open(p, encoding='utf-8', errors='replace').read()
+            except OSError:
+                continue
+            if 'FaceUnlock' not in s:
+                continue
+            n = re.subn(r'(?m)^[ \t]*FaceUnlock[ \t]*\\\r?\n?', '', s)[0]
+            n = re.subn(r'((?:PRODUCT_PACKAGES[ \t]*\+?=[ \t]*))FaceUnlock[ \t]+', r'\1', n)[0]
+            n = re.subn(r'((?:PRODUCT_PACKAGES[ \t]*\+?=[ \t]*))FaceUnlock(\r?\n)', r'\1\2', n)[0]
+            if n != s:
+                open(p, 'w').write(n)
+                hits.append(p)
+for p in hits:
+    print('==> FaceUnlock вырезан из', p)
+PYEOF
+
 # mine #19 (run 48419029020 #50): doze cmds/Android.bp определяет agold-cmd — MTK-отладочная
 # утилита, зависящая от vendor.mediatek.hardware.agolddaemon-V1-cpp. Определения интерфейса в
 # дереве нет (vendor/interfaces из TrebleDroid в манифест Infinity не входит), а сам agold-cmd
