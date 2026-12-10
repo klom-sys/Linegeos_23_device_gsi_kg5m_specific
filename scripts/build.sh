@@ -145,6 +145,12 @@ if [ ! -f "$WPC/Android.bp" ]; then
     echo "==> WallpaperCropper восстановлен из AOSP android-16.0.0_r4"
 fi
 
+# mine #24 (run 48447100978 #56): AOSP Calendar (android-16.0.0_r4) объявляет android_test
+# "CalendarTests" в tests/Android.bp — тот же модуль объявляет LOS Etar
+# (packages/apps/Etar/app/src/test) => "already defined". Приложение AOSP зовётся "Calendar"
+# (его и ждёт aosp_system_image), Etar зовётся "Etar" — конфликт только в тестах. Вырезаем.
+rm -rf packages/apps/Calendar/tests
+
 # mine #21 (run 48429694502 #52): vendor/interfaces (TrebleDroid android-16.0) собран под
 # AOSP, где android.hardware.vibrator@1.0 (HIDL) ещё есть; в LOS hardware/interfaces
 # (lineage-23.2) HIDL vibrator выпилен — остался только aidl. Единственный зависящий —
