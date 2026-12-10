@@ -115,6 +115,23 @@ fi
 # тестовые модули, GSI не нужны (vts-tradefed живёт в tools/). Вырезаем каталог целиком.
 rm -rf test/vts/tests
 
+# mine #26 (run 48455843183 #58): trusty/vendor/google/aosp/scripts (dirgroup
+# trusty_aosp_dirgroups) ссылается на :trusty_dirgroup_test_vts-testcase_hal_treble_vintf_aidl —
+# модуль объявлен 5-строчным Android.bp в вырезанном hal-testcase (добавлен AOSP в r3).
+# Проверено по диффу r2→r3: это единственный trusty_dirgroup_test_* в списке.
+TDIRG=test/vts-testcase/hal/treble/vintf/aidl
+if [ ! -f "$TDIRG/Android.bp" ]; then
+    mkdir -p "$TDIRG"
+    cat > "$TDIRG/Android.bp" <<'BP'
+dirgroup {
+    name: "trusty_dirgroup_test_vts-testcase_hal_treble_vintf_aidl",
+    dirs: ["."],
+    visibility: ["//trusty/vendor/google/aosp/scripts"],
+}
+BP
+    echo "==> восстановлен $TDIRG/Android.bp (dirgroup для trusty)"
+fi
+
 # mine #19 (run 48419029020 #50): doze cmds/Android.bp определяет agold-cmd — MTK-отладочная
 # утилита, зависящая от vendor.mediatek.hardware.agolddaemon-V1-cpp. Определения интерфейса в
 # дереве нет (vendor/interfaces из TrebleDroid в манифест Infinity не входит), а сам agold-cmd
