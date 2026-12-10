@@ -153,6 +153,12 @@ for KTEST_BP in test/vts-testcase/kernel/checkpoint/Android.bp test/vts-testcase
     fi
 done
 
+# mine #31 (run 48480723869 #64): openwrt_rootfs_combined_x86_64 (external/openwrt-prebuilts)
+# зависит от append_squashfs_overlay — host-модуль вырезанного cuttlefish. Весь репо — пребилды
+# VM-образов openwrt, потребляемые ТОЛЬКО cuttlefish (visibility //device/google/cuttlefish/build).
+# Корневой Android.bp — только лицензии. Вырезаем каталог целиком (прецедент device/generic/car).
+rm -rf external/openwrt-prebuilts
+
 # mine #19 (run 48419029020 #50): doze cmds/Android.bp определяет agold-cmd — MTK-отладочная
 # утилита, зависящая от vendor.mediatek.hardware.agolddaemon-V1-cpp. Определения интерфейса в
 # дереве нет (vendor/interfaces из TrebleDroid в манифест Infinity не входит), а сам agold-cmd
