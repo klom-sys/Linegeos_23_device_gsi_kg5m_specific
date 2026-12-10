@@ -95,6 +95,15 @@ if [ -f "$PT_BP" ] && grep -q '"CuttlefishRilTests"' "$PT_BP"; then
     echo "==> platform_tests: cuttlefish-тесты вырезаны"
 fi
 
+# mine #27 (run 48461543789 #59): otatools_package_dep_bins (build/make/tools/otatools_package)
+# в srcs тянет "//device/generic/goldfish:mk_combined_img" — goldfish вырезан trim'ом.
+# Проверено: это единственная goldfish-ссылка в файле. Вырезаем строку.
+OTA_BP=build/make/tools/otatools_package/Android.bp
+if [ -f "$OTA_BP" ] && grep -q 'goldfish:mk_combined_img' "$OTA_BP"; then
+    sed -i '/"\/\/device\/generic\/goldfish:mk_combined_img",/d' "$OTA_BP"
+    echo "==> otatools_package: mk_combined_img (goldfish) вырезан"
+fi
+
 # mine #17 (runs 48401396184 #47 / 48407559922 #48): libassemblevintf/assemble_vintf
 # (system/libvintf) зависят от libvts_vintf_test_common — модуль определён в
 # test/vts-testcase/hal/treble/vintf (репо выпилено trim'ом целиком ради testcase-хвостов).
