@@ -105,6 +105,14 @@ jobs:
           sudo mkdir -p /mnt/build
           sudo mount -o compress=zstd,noatime /dev/android/build /mnt/build
           sudo chown -R $USER:$USER /mnt/build
+          # swap 24GB на / (ext4): так как btrfs swapfile не работает с compress=zstd.
+          # soong-анализ дерева A16 требует ~16GB свободной памяти (run 48489030965 #66:
+          # "minimum required ... 16GB" и OOM kill т.к. swapoff выше снял штатный swap).
+          sudo fallocate -l 24G /swapfile-build
+          sudo chmod 600 /swapfile-build
+          sudo mkswap /swapfile-build
+          sudo swapon /swapfile-build
+          free -h
           df -h / /mnt/build
 
       - name: Сборка
