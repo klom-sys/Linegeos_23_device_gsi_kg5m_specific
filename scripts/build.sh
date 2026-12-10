@@ -121,6 +121,19 @@ PYEOF
     echo "==> agold-cmd вырезан из $PHH_CMDS"
 fi
 
+# Поправка к #21 (run 48434421097 #53): phh cmds содержит vibrator-lge, зависящий от
+# вырезанного выше lge-стаба. Утилита никуда не входит (LGE HAL на KG5m нет) — вырезаем блок.
+if [ -f "$PHH_CMDS" ] && grep -q '"vibrator-lge"' "$PHH_CMDS"; then
+    python3 - "$PHH_CMDS" <<'PYEOF'
+import re, sys
+p = sys.argv[1]
+s = open(p).read()
+s = re.sub(r'cc_binary \{\n\tname: "vibrator-lge",.*?\n\}\n', '', s, flags=re.S)
+open(p, 'w').write(s)
+PYEOF
+    echo "==> vibrator-lge вырезан из $PHH_CMDS"
+fi
+
 # mine #21 (run 48429694502 #52): vendor/interfaces (TrebleDroid android-16.0) собран под
 # AOSP, где android.hardware.vibrator@1.0 (HIDL) ещё есть; в LOS hardware/interfaces
 # (lineage-23.2) HIDL vibrator выпилен — остался только aidl. Единственный зависящий —
