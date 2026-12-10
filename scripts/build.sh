@@ -181,16 +181,19 @@ if [ ! -f "$WPC/Android.bp" ]; then
     echo "==> WallpaperCropper восстановлен из AOSP android-16.0.0_r4"
 fi
 
-# mine #28 (run 48465621375 #60): com.android.hardware.gatekeeper.nonsecure и
+# mine #28 (runs 48465621375 #60 / 48469611156 #61): com.android.hardware.gatekeeper.nonsecure и
 # com.android.hardware.keymint.rust_nonsecure (hardware/interfaces) ссылаются на
 # com.google.cf.apex.key/certificate — подписные модули apex/keys вырезанного trim'ом
 # cuttlefish (сами apex'ы — тестовые, vendor: true, в GSI не входят, но soong
-# резолвит deps всех объявленных модулей). Восстанавливаем каталог целиком tarball'ом.
+# резолвит deps всех объявленных модулей). Tarball-URL googlesource отдал 404 (#61) —
+# вендорим файлы из extras (тестовые ключи cf; bp лежит как .bp.in — soong сканирует
+# весь корень дерева, включая kg5m/extras, см. #48).
 CFKEYS=device/generic/cuttlefish/apex/keys
 if [ ! -f "$CFKEYS/Android.bp" ]; then
     mkdir -p "$CFKEYS"
-    curl -fsSL "https://android.googlesource.com/device/generic/cuttlefish/+archive/refs/tags/android-16.0.0_r4/apex/keys.tar.gz" | tar -x -C "$CFKEYS"
-    echo "==> cf apex keys (com.google.cf.apex.key/certificate) восстановлены"
+    cp "$KG5M_DIR/extras/cf-apex-keys/Android.bp.in" "$CFKEYS/Android.bp"
+    cp "$KG5M_DIR/extras/cf-apex-keys/com.google.cf.apex."* "$CFKEYS/"
+    echo "==> cf apex keys (com.google.cf.apex.key/certificate) восстановлены из extras"
 fi
 
 # mine #24 (run 48447100978 #56): AOSP Calendar (android-16.0.0_r4) объявляет android_test
