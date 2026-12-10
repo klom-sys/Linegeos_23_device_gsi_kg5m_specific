@@ -181,6 +181,18 @@ if [ ! -f "$WPC/Android.bp" ]; then
     echo "==> WallpaperCropper восстановлен из AOSP android-16.0.0_r4"
 fi
 
+# mine #28 (run 48465621375 #60): com.android.hardware.gatekeeper.nonsecure и
+# com.android.hardware.keymint.rust_nonsecure (hardware/interfaces) ссылаются на
+# com.google.cf.apex.key/certificate — подписные модули apex/keys вырезанного trim'ом
+# cuttlefish (сами apex'ы — тестовые, vendor: true, в GSI не входят, но soong
+# резолвит deps всех объявленных модулей). Восстанавливаем каталог целиком tarball'ом.
+CFKEYS=device/generic/cuttlefish/apex/keys
+if [ ! -f "$CFKEYS/Android.bp" ]; then
+    mkdir -p "$CFKEYS"
+    curl -fsSL "https://android.googlesource.com/device/generic/cuttlefish/+archive/refs/tags/android-16.0.0_r4/apex/keys.tar.gz" | tar -x -C "$CFKEYS"
+    echo "==> cf apex keys (com.google.cf.apex.key/certificate) восстановлены"
+fi
+
 # mine #24 (run 48447100978 #56): AOSP Calendar (android-16.0.0_r4) объявляет android_test
 # "CalendarTests" в tests/Android.bp — тот же модуль объявляет LOS Etar
 # (packages/apps/Etar/app/src/test) => "already defined". Приложение AOSP зовётся "Calendar"
