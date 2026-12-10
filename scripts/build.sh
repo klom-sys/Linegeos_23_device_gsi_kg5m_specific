@@ -85,6 +85,16 @@ done
 # Вырезаем единственный зависящий каталог.
 rm -rf platform_testing/tools/automotive/proxy
 
+# mine #25 (run 48451673895 #57): platform_tests (platform_testing/Android.bp) в списке tests
+# тянет CuttlefishRilTests/CuttlefishWifiTests из удалённого trim'ом cuttlefish. Это
+# единственные cuttlefish-зависимости во всём файле (остальные агрегаторы резолвятся) —
+# вырезаем обе строки из списка.
+PT_BP=platform_testing/Android.bp
+if [ -f "$PT_BP" ] && grep -q '"CuttlefishRilTests"' "$PT_BP"; then
+    sed -i '/"CuttlefishRilTests",/d; /"CuttlefishWifiTests",/d' "$PT_BP"
+    echo "==> platform_tests: cuttlefish-тесты вырезаны"
+fi
+
 # mine #17 (runs 48401396184 #47 / 48407559922 #48): libassemblevintf/assemble_vintf
 # (system/libvintf) зависят от libvts_vintf_test_common — модуль определён в
 # test/vts-testcase/hal/treble/vintf (репо выпилено trim'ом целиком ради testcase-хвостов).
